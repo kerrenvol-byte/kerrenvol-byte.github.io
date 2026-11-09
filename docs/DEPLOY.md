@@ -3,7 +3,8 @@
 האתר הוא תיקייה של קבצים סטטיים. אין שרת ואין מסד נתונים. הוא מתארח **בחינם ב-GitHub Pages** ונבנה ומתפרסם אוטומטית בכל שמירה.
 
 ## הפרטים
-- כתובת האתר: https://www.kerrenwolf.co.il (בתהליך מעבר לכתובת בלי www: https://kerrenwolf.co.il)
+- כתובת האתר הראשית: https://kerrenwolf.co.il. הכתובת עם www מפנה אליה.
+- בהגדרות GitHub Pages, השדה Custom domain חייב להיות `kerrenwolf.co.il`, בהתאם לכתובת הבנייה, לתגיות canonical ולמפת האתר. ב-9.11.2026 תוקנה הגדרה שעדיין הצביעה ל-www וגרמה להפניות מהכתובות שהוגשו לגוגל. אכיפת HTTPS נשארת פעילה.
 - המאגר ב-GitHub: https://github.com/kerrenvol-byte/kerrenvol-byte.github.io
 - בנייה ופרסום: `.github/workflows/pages.yml`. כל שמירה ל-`main` מריצה `node scripts/build-static.mjs https://kerrenwolf.co.il` ומפרסמת את התיקייה `deploy/`. זה לוקח כדקה-שתיים, ללא מגבלת קרדיטים.
 - הדומיין נרשם ב-InterNIC (תוקף עד 1.10.2027, החידוש בתשלום). רשומות ה-DNS בפורטל InterNIC: `A` של הדומיין ← כתובות GitHub (`185.199.108-111.153`), ו-`www` CNAME ← `kerrenvol-byte.github.io.`
