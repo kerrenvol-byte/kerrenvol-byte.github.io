@@ -193,7 +193,7 @@
   let currentView = '';
 
   function homeView() {
-    const pick = ['קובה-צהובה-במרק-חמצמץ', 'פסטה-שמנת-פטריות-קלאסית', 'עוגיות-עם-3-סוגי-שוקולד-צ-יפס', 'בורקס-פילו-תפו-א-ופטריות'].map(sl => bySlug[sl]).filter(Boolean);
+    const pick = ['פסטה-שמנת-פטריות-קלאסית', 'קובה-צהובה-במרק-חמצמץ', 'עוגיות-עם-3-סוגי-שוקולד-צ-יפס', 'בורקס-פילו-תפו-א-ופטריות'].map(sl => bySlug[sl]).filter(Boolean);
     const latest = plain.slice(0, 4);
     const quick = plain.filter(r => r.time && r.time <= 30 && !latest.includes(r)).sort((a, b) => a.time - b.time || a.i - b.i).slice(0, 4);
     const few = plain.filter(r => !latest.includes(r) && r.count <= S.sections.fewMax).sort((a, b) => a.count - b.count || a.i - b.i).slice(0, 4);
@@ -202,9 +202,8 @@
       title: 'קרן וולף | מתכונים פשוטים',
       html: `
       <section class="hero">
-        <div class="embers" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="inset-inline-start:${(k * 37) % 100}%;top:${40 + (k * 23) % 60}%;animation-delay:-${(k * 1.3).toFixed(1)}s;animation-duration:${7 + (k % 5)}s"></i>`).join('')}</div>
         <div class="wrap hero__grid">
-          <div>
+          <div class="hero__panel">
             ${S.hero.eyebrow ? `<span class="eyebrow">${esc(S.hero.eyebrow)}</span>` : ''}
             <h1>${esc(S.hero.title)}</h1>
             <p class="hero__lead">${esc(S.hero.lead)}</p>
@@ -266,7 +265,23 @@
       </section>` : ''}
 
       ${mc && mc.enabled ? masterchefBlock(mc) : ''}`,
-      after() { bindHeroSearch(); renderFridgeOut(); },
+      after() {
+        bindHeroSearch(); renderFridgeOut();
+        // כשהטקסט המלא לא נכנס בשדה החיפוש, מציגים רק את החלק הראשון ("מה בא לכם להכין?") ולא טקסט חתוך
+        const hq = $('#hero-q'), full = S.hero.searchPlaceholder || '', cut = full.indexOf('?');
+        if (hq && cut > 0 && cut < full.length - 1) {
+          const ctx = document.createElement('canvas').getContext('2d');
+          const fit = () => {
+            const cs = getComputedStyle(hq);
+            ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            const room = hq.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            hq.placeholder = ctx.measureText(full).width <= room ? full : full.slice(0, cut + 1);
+          };
+          fit();
+          if (document.fonts) document.fonts.ready.then(fit);
+          if (window.ResizeObserver) new ResizeObserver(fit).observe(hq);
+        }
+      },
     };
   }
 
@@ -393,14 +408,11 @@
       <div class="wrap">
         <nav class="crumbs" aria-label="פירורי לחם"><a href="#/">ראשי</a><i>/</i><a href="#/recipes">מתכונים</a><i>/</i><span aria-current="page">${esc(r.title)}</span></nav>
         <article>
-          <header class="rhero2">
-            <div class="rhero2__img"><img src="${esc(r.image)}" alt="${esc(r.imageAlt || r.title)}" width="1000" height="1100"></div>
-            <div class="rhero2__title">
+          <header class="rhead">
+            <div class="rhead__plate"><img src="${esc(r.image)}" alt="${esc(r.imageAlt || r.title)}" width="1000" height="1000"></div>
+            <div class="rhead__info">
               <a class="tag tag--${esc(r.cat.key)}" href="#/recipes?cat=${esc(r.cat.key)}" style="text-decoration:none">${esc(r.cat.name)}</a>
               <h1>${esc(r.title)}</h1>
-            </div>
-          </header>
-          <div class="rcard"><div class="rcard__glass">
               ${r.tagline ? `<p class="rhero__lead">${esc(r.tagline)}</p>` : ''}
               <p class="rhero__by">מאת קרן וולף</p>
               <div class="pills">${r.time ? `<span class="pill" title="הערכה">${ICON.timer}${fmtTime(r.time)}</span>` : ''}${r.yield ? `<span class="pill" title="הערכה">${esc(r.yield)}</span>` : ''}<span class="pill">${ICON.ing}${r.count} מצרכים</span><span class="pill">${ICON.steps}${r.steps.length} שלבים</span>${r.vegan ? '<span class="pill">טבעוני</span>' : ''}</div>
@@ -408,11 +420,12 @@
                 <button class="btn btn--solid" type="button" data-jump>${ICON.list}קפיצה למתכון</button>
                 <button class="btn" type="button" data-cook>${ICON.cook}מצב בישול</button>
                 <button class="btn fav-btn" type="button" data-fav="${esc(r.slug)}" data-fav-label aria-pressed="${favs.has(r.slug)}">${ICON.heart.replace('<svg', '<svg width="20" height="20" style="stroke:currentColor;stroke-width:2;fill:none"')}<span>${favs.has(r.slug) ? 'שמור' : 'שמירה'}</span></button>
-                ${IN_VIEWER ? '' : `<button class="btn" type="button" data-print>${ICON.print}הדפסה</button>`}
-                <button class="btn" type="button" data-copy>${ICON.link}העתקת קישור</button>
-                <a class="btn" href="https://wa.me/?text=${encodeURIComponent(r.title + ' ' + shareUrl)}" target="_blank" rel="noopener">${ICON.wa}וואטסאפ</a>
+                ${IN_VIEWER ? '' : `<button class="btn btn--icon" type="button" data-print aria-label="הדפסה" title="הדפסה">${ICON.print}</button>`}
+                <button class="btn btn--icon" type="button" data-copy aria-label="העתקת קישור" title="העתקת קישור">${ICON.link}</button>
+                <a class="btn btn--icon" href="https://wa.me/?text=${encodeURIComponent(r.title + ' ' + shareUrl)}" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" title="שיתוף בוואטסאפ">${ICON.wa}</a>
               </div>
-          </div></div>
+            </div>
+          </header>
 
           ${(r.gallery || []).length ? `<div class="gallery" aria-label="עוד תמונות">${r.gallery.map((g, k) => `<img src="${esc(g)}" alt="${esc(r.title)}, תמונה ${k + 2}" loading="lazy" width="600" height="600">`).join('')}</div>` : ''}
 
@@ -668,6 +681,22 @@
   // בעמודים שנבנו מראש (scripts/build-static.mjs) המסלול מגיע מתגית meta, ולא מה-hash
   const metaRoute = (document.querySelector('meta[name="kw-route"]') || {}).content || '';
   let cur = location.hash || metaRoute;
+  // רקע: צילום של מנה, מטושטש, מאחורי כל הדף, כדי שאפקט הזכוכית ייראה. בעמוד מתכון זו התמונה של אותה מנה
+  const amb = $('.ambient');
+  const AMBIENT = (bySlug['פסטה-שמנת-פטריות-קלאסית'] || plain[0] || {}).image;
+  function setAmbient(src) {
+    if (!amb || !src || amb.dataset.src === src) return;
+    amb.dataset.src = src;
+    const img = new Image(); img.alt = ''; img.decoding = 'async';
+    img.onload = () => {
+      if (amb.dataset.src !== src) return;
+      const old = [...amb.children];
+      amb.appendChild(img);
+      requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('on')));
+      setTimeout(() => old.forEach(o => o.remove()), 1200);
+    };
+    img.src = src;
+  }
   function route() {
     const raw = cur.replace(/^#\/?/, '');
     const [path, q = ''] = raw.split('?');
@@ -683,6 +712,7 @@
     else { v = notFound(); name = '404'; }
     currentView = name;
     main.innerHTML = v.html;
+    setAmbient(name === 'recipe' && bySlug[parts[1]] ? bySlug[parts[1]].image : AMBIENT);
     document.title = v.title;
     $$('.nav a').forEach(a => a.removeAttribute('aria-current'));
     const nav = { recipes: 'recipes', recipe: 'recipes', contact: 'contact' }[name];
@@ -699,9 +729,9 @@
   function swap(fromEl) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-nomotion');
     if (!document.startViewTransition || calm) return route();
-    const img = fromEl && fromEl.closest('.card') && fromEl.closest('.card').querySelector('.card__media img');
+    const img = fromEl && fromEl.closest('.card') && fromEl.closest('.card').querySelector('.card__media');
     if (img) img.style.viewTransitionName = 'rimg';
-    const hero = img && document.querySelector('.rhero2__img img'); if (hero) hero.style.viewTransitionName = 'none';
+    const hero = img && document.querySelector('.rhead__plate'); if (hero) hero.style.viewTransitionName = 'none';
     const t = document.startViewTransition(() => { if (img) img.style.viewTransitionName = ''; route(); });
     t.finished.catch(() => {});
   }
