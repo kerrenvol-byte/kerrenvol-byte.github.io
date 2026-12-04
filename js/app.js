@@ -194,7 +194,7 @@
   let currentView = '';
 
   function homeView() {
-    const pick = ['פסטה-שמנת-פטריות-קלאסית', 'קובה-צהובה-במרק-חמצמץ', 'עוגיות-עם-3-סוגי-שוקולד-צ-יפס', 'בורקס-פילו-תפו-א-ופטריות'].map(sl => bySlug[sl]).filter(Boolean);
+    const pick = ['בורקס-שבלול-גבינה-ותרד', 'קובה-צהובה-במרק-חמצמץ', 'עוגיות-עם-3-סוגי-שוקולד-צ-יפס', 'מאפינס-פיסטוק-ודובדבני-אמרנה-מהאודישן-במאסטר-שף'].map(sl => bySlug[sl]).filter(Boolean);
     const latest = plain.slice(0, 4);
     const quick = plain.filter(r => r.time && r.time <= 30 && !latest.includes(r)).sort((a, b) => a.time - b.time || a.i - b.i).slice(0, 4);
     const few = plain.filter(r => !latest.includes(r) && r.count <= S.sections.fewMax).sort((a, b) => a.count - b.count || a.i - b.i).slice(0, 4);
@@ -708,7 +708,7 @@
   // רקע: צילום של מנה, מטושטש, מאחורי כל הדף, כדי שאפקט הזכוכית ייראה. בעמוד מתכון זו התמונה של אותה מנה
   let routed = false; // האם כבר הוצג עמוד (כדי לא להזיז את הפוקוס בטעינה הראשונה)
   const amb = $('.ambient');
-  const AMBIENT = (bySlug['פסטה-שמנת-פטריות-קלאסית'] || plain[0] || {}).image;
+  const AMBIENT = (bySlug['בורקס-שבלול-גבינה-ותרד'] || plain[0] || {}).image;
   function setAmbient(src) {
     if (!amb || !src || amb.dataset.src === src) return;
     amb.dataset.src = src;
