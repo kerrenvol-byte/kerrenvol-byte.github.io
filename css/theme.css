@@ -368,7 +368,7 @@ html { scroll-padding-block: 96px 104px; }
   background: rgba(255, 251, 245, .62); border: 1px solid var(--gold-line); box-shadow: var(--shine); }
 .diet__thumb { position: absolute; top: 4px; bottom: 4px; inset-inline-start: 4px; width: calc(50% - 4px); border-radius: 99px; background: var(--ink);
   box-shadow: inset 0 0 0 1px rgba(210, 178, 124, .45), 0 10px 20px -10px rgba(29, 26, 23, .7); transition: transform .5s var(--spring); }
-.diet[data-v="regular"] .diet__thumb { transform: translateX(-100%); } /* האתר מימין לשמאל: הצד השני הוא שמאלה */
+.diet[data-v="vegan"] .diet__thumb { transform: translateX(-100%); } /* האתר מימין לשמאל: הצד השני הוא שמאלה */
 .diet__opt { position: relative; z-index: 1; min-height: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: none; font: inherit; font-weight: 500;
   color: var(--ink); cursor: pointer; transition: color .3s var(--ease); }
 .diet__opt:not([aria-pressed="true"]):hover { color: var(--bronze); }

@@ -109,8 +109,8 @@
       <div class="card__body">
         <span class="tag tag--${esc(r.cat.key)}">${esc(r.cat.name)}</span>
         <h3><a ${link}>${esc(r.title)}</a></h3>
-        ${r.nonVegan ? '<span class="card__alt">יש גם גרסה לא טבעונית</span>' : ''}
-        ${r.tagline ? `<p class="card__tag">${esc(r.tagline)}</p>` : ''}
+        ${r.nonVegan ? '<span class="card__alt">טבעוני ולא טבעוני</span>' : ''}
+        ${(r.nonVegan && r.nonVegan.tagline) || r.tagline ? `<p class="card__tag">${esc((r.nonVegan && r.nonVegan.tagline) || r.tagline)}</p>` : ''}
         <div class="card__meta">${meta}</div>
       </div>
     </article>`;
@@ -403,19 +403,21 @@
     if (!r) return notFound();
     if (r.type === 'article') return articleView(r);
     if (r.type === 'external') return externalView(r);
-    // גרסה לא טבעונית (שדה nonVegan במתכון). הבחירה נשמרת ועוברת איתכם בין המתכונים
+    // גרסה לא טבעונית (שדה nonVegan במתכון). היא הגרסה שמוצגת קודם (בקשה מ-4.12.2026).
+    // מי שעובר לטבעוני, הבחירה נשמרת ועוברת איתו בין המתכונים
     const NV = r.nonVegan;
-    let diet = NV && store.get('kw:diet', 'vegan') === 'regular' ? 'regular' : 'vegan';
-    const ver = () => diet === 'regular' ? { ...r, tagline: NV.tagline || r.tagline, ingredients: NV.ingredients || r.ingredients, steps: NV.steps || r.steps } : r;
+    let diet = !NV || store.get('kw:diet', 'regular') === 'vegan' ? 'vegan' : 'regular';
+    const reg = NV ? { ...r, tagline: NV.tagline || r.tagline, ingredients: NV.ingredients || r.ingredients, steps: NV.steps || r.steps } : r;
+    const ver = () => diet === 'regular' ? reg : r;
     const ingKey = () => 'kw:ing:' + r.slug + (diet === 'regular' && NV.ingredients ? ':nv' : '');
     const stepKey = () => 'kw:step:' + r.slug + (diet === 'regular' && NV.steps ? ':nv' : '');
-    const base = new Set(items(r));
+    const vegSet = new Set(items(r)), regSet = new Set(items(reg));
     const ingsHTML = v => {
       const checked = new Set(store.get(ingKey(), []));
       let ix = -1;
       return v.ingredients.map(t => {
         if (typeof t !== 'string') return `<li class="h">${esc(t.heading)}</li>`;
-        const sw = v !== r && !base.has(t); // מרכיב שהוחלף בגרסה הלא טבעונית
+        const sw = !!NV && !(v === r ? regSet : vegSet).has(t); // מרכיב ששונה בין שתי הגרסאות
         return `<li${sw ? ' class="is-swap"' : ''}><label class="ing"><input type="checkbox" data-i="${++ix}" ${checked.has(ix) ? 'checked' : ''}><i class="ing__ic" aria-hidden="true">${ingIcon(t)}</i><span>${esc(t)}${sw ? ' <small class="ing__swap">הוחלף</small>' : ''}</span></label></li>`;
       }).join('');
     };
@@ -447,8 +449,8 @@
               <p class="rhero__by">מאת קרן וולף</p>
               ${NV ? `<div class="diet" role="group" aria-label="גרסת המתכון" data-v="${diet}">
                 <i class="diet__thumb" aria-hidden="true"></i>
-                <button class="diet__opt" type="button" data-diet="vegan" aria-pressed="${diet === 'vegan'}">טבעוני</button>
                 <button class="diet__opt" type="button" data-diet="regular" aria-pressed="${diet === 'regular'}">לא טבעוני</button>
+                <button class="diet__opt" type="button" data-diet="vegan" aria-pressed="${diet === 'vegan'}">טבעוני</button>
               </div>` : ''}
               <div class="pills">${pillsHTML(v0)}</div>
               <div class="actions">
@@ -509,7 +511,7 @@
         $('[data-shop]').addEventListener('click', () => {
           const list = items(ver()).filter((_, k) => !$(`.ing input[data-i="${k}"]`).checked);
           if (!list.length) return toast('סימנתם שיש הכול. אין מה לקנות!');
-          copyText(`רשימת קניות: ${r.title}${diet === 'regular' ? ' (לא טבעוני)' : ''}\n` + list.map(t => '• ' + t).join('\n'), 'רשימת הקניות הועתקה');
+          copyText(`רשימת קניות: ${r.title}${NV ? (diet === 'regular' ? ' (לא טבעוני)' : ' (טבעוני)') : ''}\n` + list.map(t => '• ' + t).join('\n'), 'רשימת הקניות הועתקה');
         });
         $('[data-cook]').addEventListener('click', () => cookMode(ver()));
         // מתג טבעוני / לא טבעוני: מחליף את משפט הפתיחה, המצרכים והשלבים בלי לטעון את הדף מחדש

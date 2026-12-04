@@ -61,8 +61,11 @@ for (const [key, route, title, desc] of [
 write('about', `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${esc((SITE_URL || '') + '/')}"><meta http-equiv="refresh" content="0; url=/"><title>קרן וולף</title></head><body><a href="/">לדף הבית</a></body></html>`);
 
 let n = 0;
-for (const r of RECIPES) {
-  if (r.type === 'external') continue;
+for (const r0 of RECIPES) {
+  if (r0.type === 'external') continue;
+  // כשיש גרסה לא טבעונית היא הגרסה הראשית שמוצגת באתר, ולכן גם הדף הסטטי והנתונים למנועי החיפוש בנויים ממנה
+  const NV = r0.nonVegan;
+  const r = NV ? { ...r0, tagline: NV.tagline || r0.tagline, ingredients: NV.ingredients || r0.ingredients, steps: NV.steps || r0.steps, vegan: false } : r0;
   const cat = catName[r.category] || '';
   const desc = r.tagline || `${r.title}. מתכון פשוט מהמטבח של קרן וולף.`;
   const urlPath = `/recipe/${enc(r.slug)}/`;
