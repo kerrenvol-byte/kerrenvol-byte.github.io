@@ -226,7 +226,7 @@
             </div>
             <div class="hero__actions"><button class="btn" type="button" data-surprise>${ICON.dice}${esc(S.hero.surprise)}</button></div>
           </div>
-          <div class="plates" aria-label="כמה מהמתכונים">
+          <div class="plates" role="group" aria-label="כמה מהמתכונים">
             ${pick.map((r, k) => `<a class="plate plate--${k}" href="${href(r)}"><img src="${esc(r.image)}" alt="" width="${k ? 240 : 560}" height="${k ? 240 : 560}"><span>${esc(r.title)}</span></a>`).join('')}
           </div>
         </div>
@@ -356,6 +356,7 @@
         </div>
       </section>
       <section class="wrap" style="padding-bottom:clamp(48px,8vw,96px)">
+        <h2 class="sr">המתכונים</h2>
         <p class="count" data-count role="status" aria-live="polite"></p>
         <div class="grid" data-results></div>
       </section>`,
@@ -705,6 +706,7 @@
   const metaRoute = (document.querySelector('meta[name="kw-route"]') || {}).content || '';
   let cur = location.hash || metaRoute;
   // רקע: צילום של מנה, מטושטש, מאחורי כל הדף, כדי שאפקט הזכוכית ייראה. בעמוד מתכון זו התמונה של אותה מנה
+  let routed = false; // האם כבר הוצג עמוד (כדי לא להזיז את הפוקוס בטעינה הראשונה)
   const amb = $('.ambient');
   const AMBIENT = (bySlug['פסטה-שמנת-פטריות-קלאסית'] || plain[0] || {}).image;
   function setAmbient(src) {
@@ -746,7 +748,9 @@
     if (name !== 'home' && name !== 'recipes') fridgeSel = new Set();
     if (v.after) v.after();
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (!query.get('focus')) main.focus({ preventScroll: true });
+    // בטעינה הראשונה הפוקוס נשאר בראש הדף (קישור הדילוג והתפריט). במעבר בין עמודים הוא עובר לתוכן
+    if (!query.get('focus') && routed) main.focus({ preventScroll: true });
+    routed = true;
   }
   // מעבר רך בין עמודים (View Transitions). כשהמשתמש מבקש פחות תנועה, או כשהדפדפן לא תומך, עוברים רגיל
   function swap(fromEl) {

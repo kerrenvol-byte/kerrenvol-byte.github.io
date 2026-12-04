@@ -8,11 +8,11 @@
 :root {
   --ivory: #f6f2ea;
   --ink: #1d1a17;            /* אספרסו */
-  --muted: #4f4840;          /* AA על שנהב ועל הזכוכית */
+  --muted: #3d3731;          /* AA גם ישירות מעל הצילום המטושטש (נמדד בפיקסלים) */
   --gold: #a8834f;           /* קישוטים, קווים, מילוי התקדמות */
   --gold-line: rgba(168, 131, 79, .45);
   --gold-light: #d2b27c;     /* טקסט זהב על רקע כהה */
-  --bronze: #6b4e26;         /* טקסט מודגש (AA גם מעל הזכוכית) */
+  --bronze: #5c4220;         /* טקסט מודגש (AA גם מעל הזכוכית) */
   --on-dark: #f6f2ea;
   --coral: #d4553f;          /* לב "שמרתי" בלבד */
   --line: rgba(29, 26, 23, .1);
@@ -57,6 +57,11 @@ body { background: transparent; color: var(--ink); font-family: var(--font); fon
 h1, h2, h3 { color: var(--ink); font-family: var(--font-display); font-weight: 500; letter-spacing: 0; }
 h1, h2, h3, .hero__lead, .rhero__lead, .section__head p, .page-head p { text-wrap: balance; }
 :focus-visible { outline-color: var(--ink); }
+/* על רקע כהה (סרגל תחתון, פוטר) טבעת הפוקוס בהירה, אחרת היא נבלעת */
+.dock :focus-visible, .foot :focus-visible { outline-color: var(--gold-light); }
+/* הסרגל העליון והתחתון קבועים: כשעוברים במקלדת, הדפדפן גולל כך שהרכיב לא יוסתר מאחוריהם */
+html { scroll-padding-block: 96px 104px; }
+@media (max-width: 900px) { html { scroll-padding-block: 140px 112px; } html:has(.hero), html:has(.toolbar) { scroll-padding-top: 100px; } }
 .eyebrow { font-family: var(--font); font-weight: 500; letter-spacing: .2em; color: var(--bronze); font-size: .82rem; }
 
 /* ---------- הרקע: צילום מטושטש ---------- */
@@ -64,7 +69,7 @@ h1, h2, h3, .hero__lead, .rhero__lead, .section__head p, .page-head p { text-wra
 .ambient img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(34px) saturate(1.25); transform: scale(1.08) translateZ(0);
   opacity: 0; transition: opacity 1s var(--ease); }
 .ambient img.on { opacity: 1; }
-.ambient::after { content: ""; position: absolute; inset: 0; background: rgba(246, 242, 234, .6); }
+.ambient::after { content: ""; position: absolute; inset: 0; background: rgba(246, 242, 234, .66); }
 
 /* ---------- זכוכית ---------- */
 .glass, .top, .bigsearch, .fmenu__panel, .a11y-panel, .ings, .rhead__info, .hero__panel, .mc, .contact-card, .mini, .empty, .toast, .outro {
@@ -124,7 +129,7 @@ h1, h2, h3, .hero__lead, .rhero__lead, .section__head p, .page-head p { text-wra
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-dark); }
 .chip[aria-pressed="true"] small { color: rgba(246, 242, 234, .82); }
 .tag, .tag--quick, .tag--home, .tag--sweet, .tag--italian, .tag--salad, .tag--kitchen {
-  background: rgba(255, 251, 245, .82); color: var(--bronze); border: 1px solid var(--gold-line); font-weight: 500; letter-spacing: .04em; }
+  background: rgba(255, 251, 245, .94); color: var(--bronze); border: 1px solid var(--gold-line); font-weight: 500; letter-spacing: .04em; }
 .more { color: var(--ink); font-weight: 500; gap: 10px; }
 .more svg { width: 32px; height: 32px; padding: 8px; border-radius: 50%; border: 1px solid var(--gold); background: rgba(255, 251, 245, .5); stroke: var(--bronze);
   transition: transform .35s var(--ease), background .25s, stroke .25s; }
@@ -146,6 +151,7 @@ h1, h2, h3, .hero__lead, .rhero__lead, .section__head p, .page-head p { text-wra
 .bigsearch { width: min(100%, 560px); margin-inline: auto; padding: 7px; border-radius: 999px; background: rgba(255, 251, 245, .7); border-color: var(--gold-line);
   transition: box-shadow .4s var(--ease), transform .4s var(--ease), border-color .3s, background .3s; }
 .bigsearch input { color: var(--ink); }
+.bigsearch:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
 .bigsearch:focus-within { background: #fffdf9; border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 0 0 4px rgba(168, 131, 79, .16), var(--shadow-lg); }
 .fridge { display: flex; flex-direction: column; align-items: center; }
 .fridge__out { width: min(100%, 720px); text-align: start; }
@@ -359,7 +365,7 @@ h1, h2, h3, .hero__lead, .rhero__lead, .section__head p, .page-head p { text-wra
 .actions .fav-btn[aria-pressed="true"] { color: var(--coral); border-color: var(--coral); }
 @keyframes plate-in { from { opacity: 0; transform: rotate(-40deg) scale(.88); } }
 @media (max-width: 900px) {
-  .rhead { grid-template-columns: 1fr; justify-items: center; }
+  .rhead { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .rhead__plate { grid-column: 1; grid-row: 1; width: min(78vw, 380px); margin: 0; justify-self: center; }
   .rhead__info { --r: 32px; grid-column: 1; grid-row: 2; width: 100%; margin-top: calc(min(78vw, 380px) * -.32); padding: calc(min(78vw, 380px) * .32 + 20px) clamp(18px, 4vw, 30px) 28px; }
 }
@@ -430,7 +436,8 @@ h1, h2, h3, .hero__lead, .rhero__lead, .section__head p, .page-head p { text-wra
 /* ---------- פוטר ---------- */
 .foot { position: relative; background: var(--ink); color: #f1ece3; border-top: 0; padding-bottom: 100px; }
 .foot::before { content: ""; display: block; width: 140px; height: 14px; margin: 0 auto 6px; background: var(--orn) center / contain no-repeat; }
-.foot__grid { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 22px; }
+.foot__grid { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 22px; }
+.foot__col a[dir="ltr"] { overflow-wrap: anywhere; }
 .foot__brand p, .foot__legal { color: #cfc7bb; }
 .foot__brand p { font-family: var(--font-display); font-weight: 300; font-size: 1.08rem; }
 .foot__col { justify-items: center; }
