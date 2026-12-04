@@ -51,12 +51,14 @@ fs.writeFileSync(path.join(OUT, 'index.html'), page({
 
 for (const [key, route, title, desc] of [
   ['recipes', '#/recipes', 'כל המתכונים | קרן וולף', 'כל המתכונים של קרן וולף: חיפוש לפי שם, מרכיב או מה שיש במקרר.'],
-  ['about', '#/about', 'קצת עליי | קרן וולף', SITE.about.lead],
   ['contact', '#/contact', 'יצירת קשר | קרן וולף', SITE.contact.lead],
   ['privacy', '#/privacy', 'מדיניות הפרטיות | קרן וולף', 'מדיניות הפרטיות של האתר.'],
   ['accessibility', '#/accessibility', 'הצהרת נגישות | קרן וולף', 'הצהרת הנגישות של האתר.'],
   ['terms', '#/terms', 'תנאי שימוש | קרן וולף', 'תנאי השימוש באתר.'],
 ]) { write(key, page({ route, title, desc, urlPath: `/${key}/` })); urls.push({ loc: `/${key}/`, pri: '0.6' }); }
+
+// עמוד "קצת עליי" הוסר (4.12.2026). כתובת ישנה מפנה לדף הבית ולא נכנסת ל-sitemap
+write('about', `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${esc((SITE_URL || '') + '/')}"><meta http-equiv="refresh" content="0; url=/"><title>קרן וולף</title></head><body><a href="/">לדף הבית</a></body></html>`);
 
 let n = 0;
 for (const r of RECIPES) {

@@ -243,17 +243,6 @@
         </div>
       </section>` : ''}
 
-      <section class="section about">
-        <div class="wrap about__grid">
-          <div><img class="about__logo" src="assets/logo/logo-full-cream.svg" alt="קרן וולף" width="240" height="400"></div>
-          <div>
-            <h2>${esc(S.about.teaserTitle)}</h2>
-            <div style="margin-top:14px">${S.about.teaser.map(p => `<p>${esc(p)}</p>`).join('')}</div>
-            <a class="btn btn--cream" href="#/about">קצת יותר עליי</a>
-          </div>
-        </div>
-      </section>
-
       ${mc && mc.enabled ? masterchefBlock(mc) : ''}`,
       after() { bindHeroSearch(); renderFridgeOut(); },
     };
@@ -496,24 +485,6 @@
     };
   }
 
-  function aboutView() {
-    const a = S.about, mc = S.masterchef;
-    return {
-      title: 'קצת עליי | קרן וולף',
-      html: `
-      <section class="wrap page-head about-head">
-        <div><span class="eyebrow">${esc(a.eyebrow)}</span><h1>${esc(a.title)}</h1></div>
-        ${a.portrait ? `<div class="portrait"><img src="${esc(a.portrait)}" alt="קרן וולף" width="600" height="600"></div>` : ''}
-      </section>
-      <div class="wrap prose">
-        <p class="lead">${esc(a.lead)}</p>
-        ${a.body.map(p => `<p>${esc(p)}</p>`).join('')}
-        <a class="btn btn--solid" href="#/recipes">${esc(a.cta)}</a>
-      </div>
-      ${mc && mc.enabled ? masterchefBlock(mc) : ''}`,
-    };
-  }
-
   function contactView() {
     const c = S.contact;
     return {
@@ -682,7 +653,7 @@
     if (name === 'home') v = homeView();
     else if (name === 'recipes') v = recipesView(query);
     else if (name === 'recipe') v = recipeView(parts[1]);
-    else if (name === 'about') v = aboutView();
+    else if (name === 'about') { v = homeView(); name = 'home'; } // העמוד הוסר; קישורים ישנים מגיעים לדף הבית
     else if (name === 'contact') v = contactView();
     else if (name === 'privacy' || name === 'accessibility' || name === 'terms') v = legalView(name);
     else { v = notFound(); name = '404'; }
@@ -690,7 +661,7 @@
     main.innerHTML = v.html;
     document.title = v.title;
     $$('.nav a').forEach(a => a.removeAttribute('aria-current'));
-    const nav = { recipes: 'recipes', recipe: 'recipes', about: 'about', contact: 'contact' }[name];
+    const nav = { recipes: 'recipes', recipe: 'recipes', contact: 'contact' }[name];
     if (nav) $(`.nav a[data-nav="${nav}"]`).setAttribute('aria-current', 'page');
     if (name !== 'home' && name !== 'recipes') fridgeSel = new Set();
     if (v.after) v.after();

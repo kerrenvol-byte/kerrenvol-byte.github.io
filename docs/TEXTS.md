@@ -5,7 +5,7 @@
 ## מה עורכים
 
 - `content/recipes.js`: לכל מתכון `title`, `tagline`, `ingredients`, `steps`, `imageAlt`.
-- `content/site.js`: כל שאר הטקסטים (hero, sections, about, contact, newsletter, pages).
+- `content/site.js`: כל שאר הטקסטים (hero, sections, masterchef, contact, pages). עמוד "קצת עליי" הוסר ב-4.12.2026 לבקשת קרן.
 
 ## מה לא נוגעים
 
@@ -56,7 +56,7 @@
 ## בדיקה
 
 1. להריץ את האתר (ראו AGENTS.md).
-2. לעבור על דף הבית, `#/recipes`, `#/about`, `#/contact` וארבעה מתכונים לפחות.
+2. לעבור על דף הבית, `#/recipes`, `#/contact` וארבעה מתכונים לפחות.
 3. לוודא שאין טקסט שנחתך, שאין כפילויות ושכפתורי הטיימר מופיעים בשלבים עם זמן.
 
 ## זמן הכנה ותפוקה (הערכה)
