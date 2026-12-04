@@ -90,7 +90,6 @@ h1, h2, h3, .hero__lead, .rhero__lead, .section__head p, .page-head p { text-wra
 .top { border-width: 0 0 1px; border-color: var(--gold-line); box-shadow: var(--shine); transition: background .4s var(--ease), box-shadow .4s var(--ease); }
 .top--scrolled { background: var(--glass-hi); box-shadow: var(--shine), 0 20px 44px -30px rgba(60, 40, 20, .55); }
 .top__row { transition: min-height .4s var(--ease); }
-.brand__text small { color: var(--muted); }
 .top__search input { background: rgba(255, 251, 245, .6); border: 1px solid var(--gold-line); color: var(--ink); }
 .top__search input::placeholder, .bigsearch input::placeholder { color: var(--muted); }
 .top__search input:hover { border-color: var(--gold); }
