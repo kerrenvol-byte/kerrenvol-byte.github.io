@@ -330,3 +330,74 @@ html.a11y-nomotion .embers { display: none; }
 /* התמונה של המתכון "עפה" מהכרטיס לראש עמוד המתכון */
 .rhero2__img img { view-transition-name: rimg; }
 .section { padding-block: clamp(36px, 5vw, 64px); }
+
+/* =====================================================================
+ * גופן ויישור לפי הרפרנס: גופן נקי ומודרני (Heebo), והכול ממורכז.
+ * רשימת המצרכים ושלבי ההכנה נשארים מיושרים לימין, כי טקסט ארוך נקרא כך טוב יותר.
+ * ===================================================================== */
+:root { --font: "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; --font-display: var(--font); --font-hand: var(--font); }
+body { font-family: var(--font); font-weight: 400; }
+h1, h2, h3, .card h3 { font-family: var(--font); letter-spacing: -.01em; }
+h1 { font-weight: 600; }
+h2 { font-weight: 500; }
+.card h3 { font-weight: 600; }
+.eyebrow { font-family: var(--font); }
+.step__n { font-family: var(--font); font-weight: 600; font-size: 1.1rem; }
+.mc__quote { font-family: var(--font); font-weight: 300; }
+
+/* דף הבית: הכול במרכז, הצלחות מתחת לטקסט */
+.hero__grid { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: clamp(28px, 4vw, 48px); }
+.hero__grid > div:first-child { display: flex; flex-direction: column; align-items: center; max-width: 760px; }
+.hero h1 { font-size: clamp(2.8rem, 6.6vw, 5.4rem); font-weight: 600; line-height: 1.05; }
+.hero__lead { max-width: 34em; margin-inline: auto; font-weight: 300; }
+.bigsearch { width: min(100%, 620px); margin-inline: auto; }
+.fridge { display: flex; flex-direction: column; align-items: center; }
+.fridge__out { width: min(100%, 760px); text-align: start; }
+.fmenu__panel { inset-inline-start: 50%; transform: translateX(50%); text-align: start; }
+.hero__actions { justify-content: center; }
+.plates { width: min(100%, 460px); }
+
+/* כותרות של סקשנים במרכז */
+.section__head { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.section__head > div { display: flex; flex-direction: column; align-items: center; }
+.rail { justify-content: center; flex-wrap: wrap; overflow: visible; }
+@media (max-width: 700px) { .rail { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; } }
+
+/* כרטיסים: טקסט במרכז */
+.card__body { align-items: center; text-align: center; }
+.card__body .tag { align-self: center; }
+.card__meta { justify-content: center; }
+
+/* מאסטר שף */
+.mc__head { margin-inline: auto; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.mc__quote { border: 0; padding: 0; }
+.facts, .mc__links, .mc__cards { justify-content: center; margin-inline: auto; }
+
+/* עמוד רשימת מתכונים */
+.page-head { text-align: center; }
+.page-head p { margin-inline: auto; }
+.toolbar { justify-items: center; }
+.toolbar .bigsearch { width: min(100%, 620px); }
+.chips { justify-content: center; }
+.toolbar .fridge { align-items: center; }
+.count { text-align: center; }
+
+/* עמוד מתכון */
+.crumbs { text-align: center; }
+.rhero2__title { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.rhero2__title h1 { max-width: 18ch; }
+.rcard__glass { text-align: center; }
+.rcard .rhero__lead { margin-inline: auto; }
+.pills, .actions { justify-content: center; }
+.ings h2, .steps-head h2 { text-align: center; }
+.steps-head { flex-direction: column; align-items: center; }
+.ings__tools { justify-content: center; }
+
+/* עמודים כלליים ופוטר */
+.prose { margin-inline: auto; }
+.prose h1, .prose h2 { text-align: center; }
+.foot__grid { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 22px; }
+.foot__col { justify-items: center; }
+.foot__col a[dir="ltr"] { text-align: center; }
+.foot__legal { justify-content: center; }
+.foot__legal span { margin-inline-end: 0; width: 100%; text-align: center; }
