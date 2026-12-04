@@ -35,6 +35,7 @@
   const ic = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const ICON = {
     search: ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+    sliders: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.6 5 6.7 5c1.9 0 3.5 1 5.3 3 1.8-2 3.4-3 5.3-3 3.1 0 5 3 3.9 6.2-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>',
     dice: ic('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r=".8" fill="currentColor"/><circle cx="15.5" cy="8.5" r=".8" fill="currentColor"/><circle cx="12" cy="12" r=".8" fill="currentColor"/><circle cx="8.5" cy="15.5" r=".8" fill="currentColor"/><circle cx="15.5" cy="15.5" r=".8" fill="currentColor"/>'),
     timer: ic('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/>'),
@@ -302,6 +303,16 @@
     </section>`;
   }
 
+  // placeholder that fits: the first option that fits the field's width (no cut-off text on small phones)
+  function fitPh(el, opts) {
+    const ctx = document.createElement('canvas').getContext('2d');
+    const fit = () => { const cs = getComputedStyle(el); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      el.placeholder = opts.find(t => ctx.measureText(t).width <= room) || opts[opts.length - 1]; };
+    fit(); if (document.fonts) document.fonts.ready.then(fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(el);
+  }
+
   // list page state
   let L = { q: '', cat: '', fav: false, few: false, short: false, fridge: new Set() };
   let limit = 24, lastKey = '';
@@ -319,15 +330,19 @@
         <h1>כל המתכונים</h1>
         <p>חפשו לפי שם המנה, לפי מרכיב, או סמנו מה יש לכם במקרר.</p>
         <div class="toolbar">
-          <form class="bigsearch" role="search" data-live>
-            ${ICON.search}
-            <label class="sr" for="q">חיפוש מתכון</label>
-            <input id="q" type="search" name="q" value="${esc(L.q)}" placeholder="למשל: פטריות, שוקולד, פסטה…" autocomplete="off">
-          </form>
-          <div class="chips" role="group" aria-label="קטגוריות">
+          <div class="toolbar__row">
+            <form class="bigsearch" role="search" data-live>
+              ${ICON.search}
+              <label class="sr" for="q">חיפוש מתכון</label>
+              <input id="q" type="search" name="q" value="${esc(L.q)}" placeholder="למשל: פטריות, שוקולד, פסטה…" autocomplete="off">
+            </form>
+            <button class="filt__btn" type="button" data-filt aria-expanded="false" aria-controls="filt">${ICON.sliders}<span>סינון</span><b data-filt-n></b></button>
+          </div>
+          <div class="chips chips--cats" role="group" aria-label="קטגוריות">
             <button class="chip" type="button" data-cat="" aria-pressed="${!L.cat}">הכול <small>${RECIPES.length}</small></button>
             ${usedCats.map(c => `<button class="chip" type="button" data-cat="${c.key}" aria-pressed="${L.cat === c.key}">${esc(c.name)} <small>${catCount(c.key)}</small></button>`).join('')}
           </div>
+          <div class="filt" id="filt" role="group" aria-label="סינון">
           <div class="chips" role="group" aria-label="סינונים נוספים">
             <button class="chip" type="button" data-few aria-pressed="${L.few}">עד ${S.sections.fewMax} מצרכים</button>
             <button class="chip" type="button" data-short aria-pressed="${L.short}">עד 30 דקות</button>
@@ -337,6 +352,7 @@
             <summary class="fridge__title" style="cursor:pointer">${esc(S.hero.fridgeTitle)} <small>${esc(S.hero.fridgeHint)}</small></summary>
             <div class="fridge__chips" role="group" aria-label="${esc(S.hero.fridgeTitle)}">${fridgeChips()}</div>
           </details>
+          </div>
         </div>
       </section>
       <section class="wrap" style="padding-bottom:clamp(48px,8vw,96px)">
@@ -347,6 +363,11 @@
         const input = $('#q');
         input.addEventListener('input', () => { L.q = input.value; renderList(); });
         $('[data-live]').addEventListener('submit', e => e.preventDefault());
+        fitPh(input, [input.placeholder, 'פטריות, שוקולד, פסטה…', 'חפשו מתכון']);
+        const fb = $('[data-filt]'), fp = $('#filt');
+        const setFilt = open => { fp.classList.toggle('is-open', open); fb.setAttribute('aria-expanded', String(open)); };
+        fb.addEventListener('click', () => setFilt(fb.getAttribute('aria-expanded') !== 'true'));
+        setFilt(L.few || L.short || L.fav || L.fridge.size > 0);
         renderList();
         if (query.get('focus')) input.focus();
       },
@@ -375,6 +396,8 @@
     $('[data-short]').setAttribute('aria-pressed', String(L.short));
     $('[data-favonly]').setAttribute('aria-pressed', String(L.fav));
     $$('[data-fridge]').forEach(b => b.setAttribute('aria-pressed', String(L.fridge.has(b.dataset.fridge))));
+    const nOn = L.few + L.short + L.fav + L.fridge.size, fn = $('[data-filt-n]');
+    if (fn) { fn.textContent = nOn ? String(nOn) : ''; fn.closest('[data-filt]').classList.toggle('is-on', nOn > 0); fn.closest('[data-filt]').setAttribute('aria-label', !nOn ? 'סינון' : nOn === 1 ? 'סינון, סינון אחד פעיל' : `סינון, ${nOn} סינונים פעילים`); }
     const p = new URLSearchParams();
     if (L.q) p.set('q', L.q); if (L.cat) p.set('cat', L.cat); if (L.fav) p.set('fav', '1'); if (L.few) p.set('few', '1'); if (L.short) p.set('short', '1');
     if (L.fridge.size) p.set('fridge', [...L.fridge].join(','));

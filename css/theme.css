@@ -192,8 +192,8 @@ h1, h2, h3, .hero__lead, .rhero__lead, .section__head p, .page-head p { text-wra
   .hero h1 { font-size: clamp(2.7rem, 12.5vw, 3.9rem); line-height: 1.02; margin-bottom: 12px; }
   .hero h1::before { margin-bottom: 14px; }
   .hero__lead { font-size: 1.04rem; max-width: 24em; }
-  .bigsearch { margin-top: 20px; }
-  .fridge { display: contents; }
+  .hero .bigsearch { margin-top: 20px; }
+  .hero .fridge { display: contents; }
   .fmenu { position: static; flex: 0 1 auto; margin-top: 12px; }
   .fmenu__btn { min-height: 48px; padding-inline: 20px; font-size: .98rem; }
   /* הרשימה נפתחת מתחת לכפתור (מיקום סטטי) לכל רוחב הפאנל */
@@ -295,10 +295,44 @@ h1, h2, h3, .hero__lead, .rhero__lead, .section__head p, .page-head p { text-wra
 .page-head h1 { font-size: clamp(2.2rem, 4.2vw, 3.2rem); line-height: 1.1; }
 .page-head p { margin-inline: auto; }
 .page-head p, .count { color: var(--muted); }
-.toolbar { justify-items: center; }
-.toolbar .bigsearch { width: min(100%, 620px); }
+.toolbar { justify-items: center; grid-template-columns: minmax(0, 1fr); }
+.toolbar__row { display: flex; gap: 10px; width: min(100%, 620px); }
+.toolbar__row .bigsearch { flex: 1 1 auto; min-width: 0; width: auto; margin: 0; }
 .toolbar .fridge { align-items: center; }
 .chips { justify-content: center; }
+/* במחשב הסינונים פתוחים תמיד; כפתור "סינון" מופיע רק בטלפון */
+.filt { display: grid; gap: 14px; justify-items: center; width: 100%; }
+.filt__btn { display: none; }
+
+/* טלפון: כותרת קצרה, חיפוש אחד עם כפתור "סינון" לצדו, הקטגוריות בשורה אחת שנגללת הצידה,
+   ושאר הסינונים ("עד 9 מצרכים", "עד 30 דקות", "השמורים שלי", "מה יש במקרר") נפתחים מהכפתור */
+@media (max-width: 900px) { body:has(.toolbar) .top__search { display: none; } }
+@media (max-width: 700px) {
+  .page-head:has(.toolbar) { padding-top: 14px; }
+  .page-head:has(.toolbar) h1 { font-size: 2rem; }
+  .page-head:has(.toolbar) h1::after { margin-top: 8px; }
+  .page-head:has(.toolbar) > p { display: none; }
+  .toolbar { gap: 12px; margin-block: 14px 4px; }
+  .toolbar__row { width: 100%; gap: 8px; }
+  .filt__btn { display: inline-flex; flex: none; align-items: center; gap: 6px; padding-inline: 14px 16px; border-radius: 999px; font: inherit; font-weight: 500; font-size: .98rem; color: var(--ink); cursor: pointer;
+    background: var(--glass-hi); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--gold-line); box-shadow: var(--shadow); transition: background .2s, color .2s, border-color .2s; }
+  .filt__btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .filt__btn b { display: grid; place-items: center; min-width: 22px; height: 22px; padding-inline: 5px; border-radius: 999px; background: var(--on-dark); color: var(--ink); font-size: .8rem; font-weight: 600; }
+  .filt__btn b:empty { display: none; }
+  .filt__btn[aria-expanded="true"] { border-color: var(--ink); }
+  .filt__btn.is-on { background: var(--ink); border-color: var(--ink); color: var(--on-dark); }
+  .chips--cats { justify-self: stretch; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin-inline: calc(-1 * clamp(16px, 4vw, 40px)); padding: 4px clamp(16px, 4vw, 40px) 6px; scroll-padding-inline: clamp(16px, 4vw, 40px); }
+  .chips--cats::-webkit-scrollbar { display: none; }
+  .chips--cats .chip { flex: none; }
+  .filt { display: none; gap: 12px; padding: 16px 12px; border-radius: 26px;
+    background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--glass-line); box-shadow: var(--shadow); }
+  .filt.is-open { display: grid; animation: filtIn .35s var(--ease); }
+  .filt .chips { gap: 8px; }
+  .filt .chip { min-height: 40px; padding-inline: 14px; font-size: .95rem; }
+}
+@keyframes filtIn { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .filt.is-open { animation: none; } }
 .count { text-align: center; }
 .empty { border-style: dashed; border-color: var(--gold-line); }
 .fridge__title { color: var(--ink); }
