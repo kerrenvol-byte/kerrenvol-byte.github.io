@@ -11,7 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/logo/original-icon-profile.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans+Hebrew:wght@500;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Playpen+Sans+Hebrew:wght@500;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -42,6 +42,13 @@
 <main id="main" tabindex="-1"></main>
 
 <div class="timers" id="timers" role="status" aria-live="polite" aria-label="טיימרים פעילים"></div>
+
+<nav class="dock" aria-label="תפריט מהיר">
+  <a href="#/" data-dock="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg><span>ראשי</span></a>
+  <a href="#/recipes" data-dock="recipes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg><span>מתכונים</span></a>
+  <a href="#/recipes?fav=1" data-dock="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.6 5 6.7 5c1.9 0 3.5 1 5.3 3 1.8-2 3.4-3 5.3-3 3.1 0 5 3 3.9 6.2-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg><span>שמורים</span></a>
+  <a href="#/contact" data-dock="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/></svg><span>קשר</span></a>
+</nav>
 
 <footer class="foot">
   <div class="wrap foot__grid">

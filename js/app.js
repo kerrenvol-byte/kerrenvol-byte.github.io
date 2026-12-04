@@ -97,6 +97,19 @@
   }
   const fridgeChips = () => FR.map(f => `<button class="chip" type="button" data-fridge="${esc(f.label)}" aria-pressed="${fridgeSel.has(f.label)}">${esc(f.label)}</button>`).join('');
 
+  // אייקון עגול לכל מרכיב (בהשראת הרפרנס הראשון). התאמה לפי מילה; אם אין התאמה, כף.
+  const ING_ICON = [
+    [/פטרי/, '🍄'], [/שום/, '🧄'], [/בצל ירוק|כוסברה|פטרוזיליה|שמיר|נענע|בזיליקום|עשבי|רוזמרין|טימין|אורגנו|סלרי/, '🌿'], [/בצל/, '🧅'], [/תפו"?א|תפוחי אדמה|תפוח אדמה/, '🥔'], [/בטטה/, '🍠'], [/גזר/, '🥕'],
+    [/לימון|ליים/, '🍋'], [/תפוז/, '🍊'], [/תפוח/, '🍎'], [/בננ/, '🍌'], [/תות/, '🍓'], [/דובדבן|אמרנה/, '🍒'], [/אננס/, '🍍'], [/מנגו/, '🥭'], [/ענבים|צימוק/, '🍇'], [/אבוקדו/, '🥑'],
+    [/עגבני|רסק/, '🍅'], [/צ'ילי|צ׳ילי|חריף/, '🌶️'], [/פלפל(?! שחור)(?!$)/, '🫑'], [/מלפפון|חמוצ|קישוא/, '🥒'], [/חציל/, '🍆'], [/ברוקולי|כרובית/, '🥦'], [/תירס/, '🌽'],
+    [/חסה|עלים|תרד|מנגולד|כרוב|רוקט/, '🥬'], [/ג'ינג'ר|ג׳ינג׳ר|זנגביל/, '🫚'],
+    [/שוקולד|קקאו/, '🍫'], [/סוכר|סילאן|דבש|מייפל|סירופ/, '🍯'], [/פסטה|ספגטי|פנה|פתיתים|אטריות|לזניה|ניוקי/, '🍝'], [/אורז/, '🍚'], [/קמח|סולת|שמרים|אבקת אפייה|קורנפלור/, '🌾'],
+    [/לחם|פיתה|בצק|פילו|טורטיה|ביסקוויט|עוגיות|פתי בר/, '🥐'], [/שמנת|חלב|יוגורט|גבינ|חמאה|נטורינה|פרמז/, '🥛'], [/ביצ/, '🥚'],
+    [/עדשים|חומוס|שעועית|אפונה|גרגרי|טופו|סויה|טחון|סייטן/, '🫘'], [/אגוז|שקד|בוטנ|פיסטוק|קשיו|לוז|פקאן|קוקוס/, '🥜'], [/שומשום|טחינה/, '🥣'], [/שמן|זית/, '🫒'],
+    [/מלח/, '🧂'], [/מים|קרח|סודה/, '💧'], [/יין|בירה|חומץ/, '🍷'], [/קפה/, '☕'], [/פלפל|וניל|קינמון|כמון|כורכום|פפריקה|תבלין|אבקת מרק|ציר|תיבולית|זעתר|סומק|מוסקט|ציפורן/, '🫙'],
+  ];
+  const ingIcon = t => { for (const [re, e] of ING_ICON) if (re.test(t)) return e; return '🥄'; };
+
   // ---------- cards ----------
   const card = (r, score, total) => {
     const ext = r.type === 'external', art = r.type === 'article';
@@ -398,7 +411,7 @@
             <aside class="ings" aria-labelledby="ing-h">
               <h2 id="ing-h">מה צריך?</h2>
               <ul>${r.ingredients.map(t => typeof t === 'string'
-                ? `<li><label class="ing"><input type="checkbox" data-i="${++ix}" ${checked.has(ix) ? 'checked' : ''}><span>${esc(t)}</span></label></li>`
+                ? `<li><label class="ing"><input type="checkbox" data-i="${++ix}" ${checked.has(ix) ? 'checked' : ''}><i class="ing__ic" aria-hidden="true">${ingIcon(t)}</i><span>${esc(t)}</span></label></li>`
                 : `<li class="h">${esc(t.heading)}</li>`).join('')}</ul>
               <div class="ings__tools"><button class="btn btn--sm" type="button" data-shop>${ICON.list}העתקת רשימת קניות</button></div>
             </aside>
@@ -665,6 +678,9 @@
     $$('.nav a').forEach(a => a.removeAttribute('aria-current'));
     const nav = { recipes: 'recipes', recipe: 'recipes', contact: 'contact' }[name];
     if (nav) $(`.nav a[data-nav="${nav}"]`).setAttribute('aria-current', 'page');
+    $$('.dock a').forEach(a => a.removeAttribute('aria-current'));
+    const dk = name === 'home' ? 'home' : name === 'contact' ? 'contact' : (name === 'recipes' && query.get('fav') === '1') ? 'fav' : (name === 'recipes' || name === 'recipe') ? 'recipes' : '';
+    if (dk) $(`.dock a[data-dock="${dk}"]`).setAttribute('aria-current', 'page');
     if (name !== 'home' && name !== 'recipes') fridgeSel = new Set();
     if (v.after) v.after();
     window.scrollTo({ top: 0, behavior: 'instant' });
