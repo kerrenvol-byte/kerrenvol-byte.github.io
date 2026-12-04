@@ -377,9 +377,6 @@ html { scroll-padding-block: 96px 104px; }
 /* החלפת הגרסה: הרשימות דוהות ועולות בחזרה */
 .ings ul, .steps, .rhead .rhero__lead { transition: opacity .2s var(--ease), transform .2s var(--ease); }
 .is-swapping { opacity: 0; transform: translateY(6px); }
-.ing__swap { display: inline-block; margin-inline-start: 4px; padding: 0 8px; border-radius: 99px; border: 1px solid var(--gold-line); background: rgba(255, 251, 245, .85);
-  color: var(--bronze); font-size: .72rem; font-weight: 500; line-height: 1.6; vertical-align: middle; }
-.ings li.is-swap .ing__ic { box-shadow: 0 0 0 2px var(--gold); }
 .card__alt { color: var(--bronze); font-size: .78rem; font-weight: 500; }
 @media (max-width: 560px) { .card__alt { font-size: .7rem; } }
 @media (max-width: 900px) {

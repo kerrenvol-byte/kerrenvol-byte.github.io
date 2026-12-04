@@ -411,14 +411,12 @@
     const ver = () => diet === 'regular' ? reg : r;
     const ingKey = () => 'kw:ing:' + r.slug + (diet === 'regular' && NV.ingredients ? ':nv' : '');
     const stepKey = () => 'kw:step:' + r.slug + (diet === 'regular' && NV.steps ? ':nv' : '');
-    const vegSet = new Set(items(r)), regSet = new Set(items(reg));
     const ingsHTML = v => {
       const checked = new Set(store.get(ingKey(), []));
       let ix = -1;
       return v.ingredients.map(t => {
         if (typeof t !== 'string') return `<li class="h">${esc(t.heading)}</li>`;
-        const sw = !!NV && !(v === r ? regSet : vegSet).has(t); // מרכיב ששונה בין שתי הגרסאות
-        return `<li${sw ? ' class="is-swap"' : ''}><label class="ing"><input type="checkbox" data-i="${++ix}" ${checked.has(ix) ? 'checked' : ''}><i class="ing__ic" aria-hidden="true">${ingIcon(t)}</i><span>${esc(t)}${sw ? ' <small class="ing__swap">הוחלף</small>' : ''}</span></label></li>`;
+        return `<li><label class="ing"><input type="checkbox" data-i="${++ix}" ${checked.has(ix) ? 'checked' : ''}><i class="ing__ic" aria-hidden="true">${ingIcon(t)}</i><span>${esc(t)}</span></label></li>`;
       }).join('');
     };
     const stepsHTML = v => {
