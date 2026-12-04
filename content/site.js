@@ -14,19 +14,19 @@ window.SITE = {
     eyebrow: '',
     title: 'המתכונים של קרן',
     lead: 'מתכונים פשוטים, ממצרכים שיש בכל מכולת. בלי סיפורים ארוכים לפני כל מנה.',
-    searchPlaceholder: 'חפשו מנה או מרכיב: פטריות, שוקולד, מרק…',
+    searchPlaceholder: 'מה בא לכם להכין? למשל: פטריות, שוקולד, מרק',
     fridgeTitle: 'מה יש לכם במקרר?',
-    fridgeHint: 'סמנו מה יש בבית ונראה מה אפשר להכין.',
-    surprise: 'הפתיעו אותי',
+    fridgeHint: 'סמנו מה יש בבית, ונציג מתכונים שאפשר להכין.',
+    surprise: 'מתכון אקראי',
   },
 
   /* key מחבר לקטגוריה שבקובץ המתכונים. אל תשנו אותו. */
   categories: [
-    { key: 'quick',   name: 'מאנץ׳ זריז',   blurb: 'כשאין זמן ויש תיאבון' },
-    { key: 'home',    name: 'אוכל של אמא',  blurb: 'אוכל ביתי שמחמם את הלב' },
-    { key: 'sweet',   name: 'משהו מתוק',    blurb: 'עוגות, עוגיות וכל מה שביניהן' },
-    { key: 'italian', name: 'קצת איטלקי',   blurb: 'פסטות ועוד דברים טובים' },
-    { key: 'salad',   name: 'סלט לצהריים',  blurb: 'צבעוני, טרי ומשביע' },
+    { key: 'quick',   name: 'נשנושים מהירים',   blurb: 'כשאין זמן ויש תיאבון' },
+    { key: 'home',    name: 'אוכל ביתי',  blurb: 'אוכל ביתי שמחמם את הלב' },
+    { key: 'sweet',   name: 'מתוקים',    blurb: 'עוגות, עוגיות וכל מה שביניהן' },
+    { key: 'italian', name: 'איטלקי',   blurb: 'פסטות ועוד דברים טובים' },
+    { key: 'salad',   name: 'סלטים',  blurb: 'צבעוני, טרי ומשביע' },
     { key: 'kitchen', name: 'מהמטבח שלי',   blurb: 'עוד כמה דברים טובים מהתנור' },
   ],
 
@@ -51,11 +51,13 @@ window.SITE = {
   ],
 
   sections: {
-    latestTitle: 'דברים טובים מהמטבח',
-    fewTitle: 'מעט מרכיבים, הרבה טעם',
-    fewLead: 'מתכונים עם 9 מרכיבים או פחות.',
+    latestTitle: 'מתכונים חדשים',
+    quickTitle: 'מתכונים מהירים',
+    quickLead: '',
+    fewTitle: 'מתכונים עם מעט מצרכים',
+    fewLead: 'עד 9 מצרכים.',
     fewMax: 9,
-    categoriesTitle: 'בחרו מצב רוח',
+    categoriesTitle: 'קטגוריות',
   },
 
   outro: {

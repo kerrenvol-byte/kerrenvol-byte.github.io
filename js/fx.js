@@ -14,7 +14,7 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // הופעה בגלילה
-  const SEL = '.section__head, .rail__item, .grid > .card, .mc__head, .mc__card, .ings, .step, .rcard, .contact-card, .prose > *, .page-head, .toolbar';
+  const SEL = '.section__head, .rail__item, .grid > .card, .mc__head, .mc__card, .ings, .step, .contact-card, .prose > *, .page-head, .toolbar';
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -8% 0px', threshold: .08 }) : null;
