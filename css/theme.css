@@ -57,8 +57,8 @@ body { background: transparent; color: var(--ink); font-family: var(--font); fon
 h1, h2, h3 { color: var(--ink); font-family: var(--font-display); font-weight: 500; letter-spacing: 0; }
 h1, h2, h3, .hero__lead, .rhero__lead, .section__head p, .page-head p { text-wrap: balance; }
 :focus-visible { outline-color: var(--ink); }
-/* על רקע כהה (סרגל תחתון, פוטר) טבעת הפוקוס בהירה, אחרת היא נבלעת */
-.dock :focus-visible, .foot :focus-visible { outline-color: var(--gold-light); }
+/* על הרקע הכהה של הסרגל התחתון טבעת הפוקוס בהירה, אחרת היא נבלעת */
+.dock :focus-visible { outline-color: var(--gold-light); }
 /* הסרגל העליון והתחתון קבועים: כשעוברים במקלדת, הדפדפן גולל כך שהרכיב לא יוסתר מאחוריהם */
 html { scroll-padding-block: 96px 104px; }
 @media (max-width: 900px) { html { scroll-padding-block: 140px 112px; } html:has(.hero), html:has(.toolbar) { scroll-padding-top: 100px; } }
@@ -433,17 +433,24 @@ html { scroll-padding-block: 96px 104px; }
 .dock a[aria-current="page"] span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 .cook-open .dock { display: none; }
 
-/* ---------- פוטר ---------- */
-.foot { position: relative; background: var(--ink); color: #f1ece3; border-top: 0; padding-bottom: 100px; }
-.foot::before { content: ""; display: block; width: 140px; height: 14px; margin: 0 auto 6px; background: var(--orn) center / contain no-repeat; }
+/* ---------- פוטר: כרטיס זכוכית צף עם מסגרת זהב פנימית, כמו תפריט של מסעדה ---------- */
+.foot { --r: 40px; position: relative; isolation: isolate; color: var(--ink);
+  width: min(820px, 100% - 2 * clamp(12px, 3vw, 32px)); margin: clamp(36px, 6vw, 72px) auto 104px;
+  padding-block: clamp(30px, 4vw, 44px) clamp(22px, 3vw, 30px); border-radius: var(--r);
+  background: var(--glass-hi); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-line); box-shadow: var(--shadow-lg); }
+.foot::before { content: ""; display: block; width: 140px; height: 14px; margin: 0 auto 10px; background: var(--orn) center / contain no-repeat; }
+.foot::after { content: ""; position: absolute; inset: clamp(8px, 1vw, 12px); z-index: -1; border-radius: calc(var(--r) - clamp(8px, 1vw, 12px)); border: 1px solid var(--gold-line); pointer-events: none; }
 .foot__grid { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 22px; }
+.foot__brand img { margin-inline: auto; }
 .foot__col a[dir="ltr"] { overflow-wrap: anywhere; }
-.foot__brand p, .foot__legal { color: #cfc7bb; }
+.foot__brand p, .foot__legal { color: var(--muted); }
 .foot__brand p { font-family: var(--font-display); font-weight: 300; font-size: 1.08rem; }
 .foot__col { justify-items: center; }
-.foot__col b { color: var(--gold-light); font-family: var(--font-display); font-weight: 500; font-size: 1.02rem; }
+.foot__col b { color: var(--bronze); font-family: var(--font-display); font-weight: 500; font-size: 1.02rem; }
+.foot__col a { transition: color .2s; }
 .foot__col a[dir="ltr"] { text-align: center; }
-.foot__legal { justify-content: center; border-color: rgba(210, 178, 124, .22); }
+.foot__legal { justify-content: center; border-color: var(--gold-line); }
 .foot__legal span { margin-inline-end: 0; width: 100%; text-align: center; }
 
 /* ---------- טיימרים, הודעות, מצב בישול, הפתעה ---------- */
@@ -481,6 +488,8 @@ html { scroll-padding-block: 96px 104px; }
 .a11y-status { color: var(--muted); }
 html.a11y-contrast .ambient, html.a11y-contrast .hero__panel::before, html.a11y-contrast .hero__panel::after, html.a11y-contrast .rhead__info::before, html.a11y-contrast .rhead__info::after,
 html.a11y-contrast .mc::before, html.a11y-contrast .mc::after { display: none !important; }
+/* הלוגו הכהה הופך לבהיר על הרקע השחור של מצב ניגודיות גבוהה */
+html.a11y-contrast .brand img, html.a11y-contrast .foot__brand img { filter: invert(1); }
 html.a11y-contrast .dock a[aria-current="page"] { background: #ffea00 !important; color: #000 !important; }
 
 /* ---------- הופעה בגלילה ומעברים ---------- */
