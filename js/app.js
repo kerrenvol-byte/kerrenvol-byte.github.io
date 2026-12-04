@@ -211,8 +211,8 @@
             </div>
             <div class="hero__actions"><button class="btn" type="button" data-surprise>${ICON.dice}${esc(S.hero.surprise)}</button></div>
           </div>
-          <div class="arches" aria-label="כמה מהמתכונים">
-            ${pick.map(r => `<a class="arch" href="${href(r)}"><img src="${esc(r.image)}" alt="" width="400" height="533"><span>${esc(r.title)}</span></a>`).join('')}
+          <div class="plates" aria-label="כמה מהמתכונים">
+            ${pick.map((r, k) => `<a class="plate plate--${k}" href="${href(r)}"><img src="${esc(r.image)}" alt="" width="${k ? 240 : 560}" height="${k ? 240 : 560}"><span>${esc(r.title)}</span></a>`).join('')}
           </div>
         </div>
       </section>
@@ -371,10 +371,14 @@
       <div class="wrap">
         <nav class="crumbs" aria-label="פירורי לחם"><a href="#/">ראשי</a><i>/</i><a href="#/recipes">מתכונים</a><i>/</i><span aria-current="page">${esc(r.title)}</span></nav>
         <article>
-          <header class="rhero">
-            <div>
+          <header class="rhero2">
+            <div class="rhero2__img"><img src="${esc(r.image)}" alt="${esc(r.imageAlt || r.title)}" width="1000" height="1100"></div>
+            <div class="rhero2__title">
               <a class="tag tag--${esc(r.cat.key)}" href="#/recipes?cat=${esc(r.cat.key)}" style="text-decoration:none">${esc(r.cat.name)}</a>
               <h1>${esc(r.title)}</h1>
+            </div>
+          </header>
+          <div class="rcard">
               ${r.tagline ? `<p class="rhero__lead">${esc(r.tagline)}</p>` : ''}
               <p class="rhero__by">מאת קרן וולף</p>
               <div class="pills">${r.time ? `<span class="pill" title="הערכה">${ICON.timer}${fmtTime(r.time)}</span>` : ''}${r.yield ? `<span class="pill" title="הערכה">${esc(r.yield)}</span>` : ''}<span class="pill">${ICON.ing}${r.count} מרכיבים</span><span class="pill">${ICON.steps}${r.steps.length} שלבים</span>${r.vegan ? '<span class="pill">טבעוני</span>' : ''}</div>
@@ -386,9 +390,7 @@
                 <button class="btn" type="button" data-copy>${ICON.link}העתקת קישור</button>
                 <a class="btn" href="https://wa.me/?text=${encodeURIComponent(r.title + ' ' + shareUrl)}" target="_blank" rel="noopener">${ICON.wa}וואטסאפ</a>
               </div>
-            </div>
-            <div class="rhero__img"><img src="${esc(r.image)}" alt="${esc(r.imageAlt || r.title)}" width="1000" height="1100"></div>
-          </header>
+          </div>
 
           ${(r.gallery || []).length ? `<div class="gallery" aria-label="עוד תמונות">${r.gallery.map((g, k) => `<img src="${esc(g)}" alt="${esc(r.title)}, תמונה ${k + 2}" loading="lazy" width="600" height="600">`).join('')}</div>` : ''}
 
