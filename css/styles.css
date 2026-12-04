@@ -58,16 +58,10 @@ svg.i { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-
 .nav a { text-decoration: none; font-weight: 600; padding: 8px 4px; border-bottom: 3px solid transparent; white-space: nowrap; }
 .nav a:hover { border-color: var(--butter); }
 .nav a[aria-current="page"] { border-color: var(--sage); }
-.favlink { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--sage-50); color: var(--sage-ink); flex: none; transition: background .15s, transform .15s; }
-.favlink:hover { background: var(--sage-100); }
-.favlink svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
-.favlink b { position: absolute; top: -3px; inset-inline-end: -3px; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 99px; background: var(--coral); color: #fff; font-size: .75rem; line-height: 20px; text-align: center; }
-.favlink.pop { animation: pop .4s; }
 @keyframes pop { 40% { transform: scale(1.22); } }
 @media (max-width: 900px) {
   .top__row { flex-wrap: wrap; gap: 8px 12px; min-height: 0; padding-block: 10px; }
   .brand { order: 1; margin-inline-end: auto; }
-  .favlink { order: 2; }
   .top__search { order: 3; flex: 1 1 100%; max-width: none; margin: 0; }
   .nav { order: 4; width: 100%; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 2px; }
 }
@@ -170,12 +164,6 @@ svg.i { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-
 .card__meta span { display: inline-flex; gap: 5px; align-items: center; }
 .card__meta svg.i { width: 1.05em; height: 1.05em; }
 .card__score { position: absolute; z-index: 2; top: 12px; inset-inline-start: 12px; background: var(--butter); border-radius: 99px; padding: 2px 12px; font-size: .85rem; font-weight: 700; }
-.fav { position: absolute; z-index: 2; top: 10px; inset-inline-end: 10px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(255,255,255,.94); color: var(--ink); box-shadow: 0 4px 12px -4px rgba(0,0,0,.3); transition: transform .15s, background .15s; }
-.fav:hover { transform: scale(1.1); }
-.fav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.fav[aria-pressed="true"] { color: var(--coral); }
-.fav[aria-pressed="true"] svg { fill: currentColor; }
-.fav.pop svg { animation: pop .4s; }
 
 /* ---------- about strip / masterchef ---------- */
 .about { background: var(--sage-deep); color: var(--cream); }
@@ -242,8 +230,6 @@ svg.i { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .pill { display: inline-flex; align-items: center; gap: 8px; background: var(--sage-50); border-radius: 999px; padding: 5px 14px; font-weight: 600; font-size: .95rem; color: var(--sage-ink); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-.actions .fav-btn[aria-pressed="true"] { color: var(--coral); border-color: var(--coral); }
-.actions .fav-btn[aria-pressed="true"] svg { fill: currentColor; }
 @media (max-width: 820px) { .rhero { grid-template-columns: 1fr; } .rhero__img { order: -1; max-width: none; aspect-ratio: 16 / 10; } }
 
 .rbody { display: grid; grid-template-columns: minmax(280px, 390px) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: start; padding-bottom: clamp(40px, 7vw, 88px); }

@@ -36,7 +36,6 @@
   const ICON = {
     search: ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
     sliders: ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
-    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.6 5 6.7 5c1.9 0 3.5 1 5.3 3 1.8-2 3.4-3 5.3-3 3.1 0 5 3 3.9 6.2-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>',
     dice: ic('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r=".8" fill="currentColor"/><circle cx="15.5" cy="8.5" r=".8" fill="currentColor"/><circle cx="12" cy="12" r=".8" fill="currentColor"/><circle cx="8.5" cy="15.5" r=".8" fill="currentColor"/><circle cx="15.5" cy="15.5" r=".8" fill="currentColor"/>'),
     timer: ic('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/>'),
     cook: ic('<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M7 7h4M17 21V3c-2 1-3.500 4-3.500 8 0 1.500.8 2 2 2H17"/>'),
@@ -59,7 +58,8 @@
     const its = items(r);
     const cats = [r.category, ...(r.also || [])];
     const text = (r.blocks || []).map(b => b.p || '');
-    return { ...r, i, cat, cats, steps: r.steps || [], count: its.length, hay: norm([r.title, r.tagline || '', cat.name, ...its, ...text].join(' ')) };
+    const nv = r.nonVegan ? items(r.nonVegan) : []; // גם המרכיבים של הגרסה הלא טבעונית נכנסים לחיפוש
+    return { ...r, i, cat, cats, steps: r.steps || [], count: its.length, hay: norm([r.title, r.tagline || '', cat.name, ...its, ...nv, ...text].join(' ')) };
   });
   const bySlug = Object.fromEntries(RECIPES.map(r => [r.slug, r]));
   const usedCats = CATS.filter(c => RECIPES.some(r => r.cats.includes(c.key)));
@@ -67,24 +67,8 @@
   const plain = RECIPES.filter(r => !r.type); // מתכונים רגילים, בלי כרטיסים חיצוניים ומאמרים
   const href = r => '#/recipe/' + encodeURIComponent(r.slug);
 
-  // ---------- favorites ----------
-  let favs = new Set(store.get('kw:favs', []));
-  function updateFavCount(pop) {
-    const b = $('[data-favcount]'); b.textContent = favs.size; b.hidden = favs.size === 0;
-    if (pop) { const l = $('.favlink'); l.classList.remove('pop'); void l.offsetWidth; l.classList.add('pop'); }
-  }
-  function toggleFav(slug, btn) {
-    if (favs.has(slug)) favs.delete(slug); else favs.add(slug);
-    store.set('kw:favs', [...favs]);
-    $$(`[data-fav="${CSS.escape(slug)}"]`).forEach(b => {
-      b.setAttribute('aria-pressed', String(favs.has(slug)));
-      if (b.dataset.favLabel != null) b.querySelector('span').textContent = favs.has(slug) ? 'שמור' : 'שמירה';
-    });
-    if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
-    updateFavCount(true);
-    toast(favs.has(slug) ? 'נשמר במועדפים' : 'הוסר מהמועדפים');
-    if (currentView === 'recipes' && $('[data-favonly][aria-pressed="true"]')) renderList();
-  }
+  // אפשרות "שמירה" למועדפים הוסרה (4.12.2026). מוחקים מהדפדפן רשימות ישנות שנשמרו בעבר
+  try { localStorage.removeItem('kw:favs'); } catch (e) { /* ignore */ }
 
   // ---------- fridge ("מה יש לכם במקרר?") ----------
   const FR = S.fridge.map(f => ({ ...f, kw: f.match.map(norm) }));
@@ -100,7 +84,7 @@
 
   // אייקון עגול לכל מרכיב (בהשראת הרפרנס הראשון). התאמה לפי מילה; אם אין התאמה, כף.
   const ING_ICON = [
-    [/פטרי/, '🍄'], [/שום/, '🧄'], [/בצל ירוק|כוסברה|פטרוזיליה|שמיר|נענע|בזיליקום|עשבי|רוזמרין|טימין|אורגנו|סלרי/, '🌿'], [/בצל/, '🧅'], [/תפו"?א|תפוחי אדמה|תפוח אדמה/, '🥔'], [/בטטה/, '🍠'], [/גזר/, '🥕'],
+    [/פטרי/, '🍄'], [/שום/, '🧄'], [/בצל ירוק|כוסברה|פטרוזיליה|שמיר|נענע|בזיליקום|עשבי|רוזמרין|טימין|אורגנו|סלרי/, '🌿'], [/בצל/, '🧅'], [/תפו"?א|תפוחי אדמה|תפוח אדמה/, '🥔'], [/בטט/, '🍠'], [/גזר/, '🥕'],
     [/לימון|ליים/, '🍋'], [/תפוז/, '🍊'], [/תפוח/, '🍎'], [/בננ/, '🍌'], [/תות/, '🍓'], [/דובדבן|אמרנה/, '🍒'], [/אננס/, '🍍'], [/מנגו/, '🥭'], [/ענבים|צימוק/, '🍇'], [/אבוקדו/, '🥑'],
     [/עגבני|רסק/, '🍅'], [/צ'ילי|צ׳ילי|חריף/, '🌶️'], [/פלפל(?! שחור)(?!$)/, '🫑'], [/מלפפון|חמוצ|קישוא/, '🥒'], [/חציל/, '🍆'], [/ברוקולי|כרובית/, '🥦'], [/תירס/, '🌽'],
     [/חסה|עלים|תרד|מנגולד|כרוב|רוקט/, '🥬'], [/ג'ינג'ר|ג׳ינג׳ר|זנגביל/, '🫚'],
@@ -122,10 +106,10 @@
         <img src="${esc(r.image)}" alt="" loading="lazy" width="600" height="600">
         ${score ? `<span class="card__score">${score} מתוך ${total} במקרר</span>` : ''}
       </div>
-      <button class="fav" type="button" data-fav="${esc(r.slug)}" aria-pressed="${favs.has(r.slug)}" aria-label="שמירת ${esc(r.title)} במועדפים">${ICON.heart}</button>
       <div class="card__body">
         <span class="tag tag--${esc(r.cat.key)}">${esc(r.cat.name)}</span>
         <h3><a ${link}>${esc(r.title)}</a></h3>
+        ${r.nonVegan ? '<span class="card__alt">יש גם גרסה לא טבעונית</span>' : ''}
         ${r.tagline ? `<p class="card__tag">${esc(r.tagline)}</p>` : ''}
         <div class="card__meta">${meta}</div>
       </div>
@@ -314,12 +298,12 @@
   }
 
   // list page state
-  let L = { q: '', cat: '', fav: false, few: false, short: false, fridge: new Set() };
+  let L = { q: '', cat: '', few: false, short: false, fridge: new Set() };
   let limit = 24, lastKey = '';
 
   function recipesView(query) {
     L = {
-      q: query.get('q') || '', cat: query.get('cat') || '', fav: query.get('fav') === '1', few: query.get('few') === '1',
+      q: query.get('q') || '', cat: query.get('cat') || '', few: query.get('few') === '1',
       short: query.get('short') === '1', fridge: new Set((query.get('fridge') || '').split(',').filter(l => frByLabel[l])),
     };
     fridgeSel = L.fridge;
@@ -346,7 +330,6 @@
           <div class="chips" role="group" aria-label="סינונים נוספים">
             <button class="chip" type="button" data-few aria-pressed="${L.few}">עד ${S.sections.fewMax} מצרכים</button>
             <button class="chip" type="button" data-short aria-pressed="${L.short}">עד 30 דקות</button>
-            <button class="chip" type="button" data-favonly aria-pressed="${L.fav}">${ICON.heart.replace('<svg', '<svg width="16" height="16" style="fill:none;stroke:currentColor;stroke-width:2"')} השמורים שלי</button>
           </div>
           <details class="fridge" ${L.fridge.size ? 'open' : ''} style="margin:0">
             <summary class="fridge__title" style="cursor:pointer">${esc(S.hero.fridgeTitle)} <small>${esc(S.hero.fridgeHint)}</small></summary>
@@ -368,7 +351,7 @@
         const fb = $('[data-filt]'), fp = $('#filt');
         const setFilt = open => { fp.classList.toggle('is-open', open); fb.setAttribute('aria-expanded', String(open)); };
         fb.addEventListener('click', () => setFilt(fb.getAttribute('aria-expanded') !== 'true'));
-        setFilt(L.few || L.short || L.fav || L.fridge.size > 0);
+        setFilt(L.few || L.short || L.fridge.size > 0);
         renderList();
         if (query.get('focus')) input.focus();
       },
@@ -378,29 +361,28 @@
   function renderList() {
     const out = $('[data-results]'), cnt = $('[data-count]'); if (!out) return;
     const terms = norm(L.q).split(' ').filter(Boolean);
-    const key = JSON.stringify([L.q, L.cat, L.fav, L.few, L.short, [...L.fridge]]);
+    const key = JSON.stringify([L.q, L.cat, L.few, L.short, [...L.fridge]]);
     if (key !== lastKey) { limit = 24; lastKey = key; }
     let list = RECIPES.map(r => ({ r, score: 0 }));
     if (L.fridge.size) list = fridgeResults(L.fridge);
     list = list.filter(({ r }) =>
-      (!L.cat || r.cats.includes(L.cat)) && (!L.fav || favs.has(r.slug)) && (!L.few || r.count <= S.sections.fewMax) &&
+      (!L.cat || r.cats.includes(L.cat)) && (!L.few || r.count <= S.sections.fewMax) &&
       (!L.short || (r.time && r.time <= 30)) && terms.every(t => r.hay.includes(t)));
     const total = L.fridge.size;
     cnt.textContent = !list.length ? '' : list.length === RECIPES.length ? `${list.length} מתכונים` : `נמצאו ${list.length} ${list.length === 1 ? 'מתכון' : 'מתכונים'}`;
     const shown = list.slice(0, limit);
     out.innerHTML = list.length ? shown.map(({ r, score }) => card(r, score, total)).join('') + (list.length > limit ? `<div class="empty" style="background:none;border:0;padding:12px"><button class="btn btn--solid" type="button" data-more>הצגת עוד (${list.length - limit})</button></div>` : '') : `
-      <div class="empty"><h2>${L.fav && !favs.size ? 'עוד לא שמרתם מתכונים' : 'לא מצאתי כזה עדיין'}</h2>
-      <p>${L.fav && !favs.size ? 'לחצו על הלב בכרטיס של מתכון כדי לשמור אותו כאן.' : 'נסו מילה אחרת, או הורידו כמה סינונים.'}</p>
+      <div class="empty"><h2>לא מצאתי כזה עדיין</h2>
+      <p>נסו מילה אחרת, או הורידו כמה סינונים.</p>
       <button class="btn btn--solid" type="button" data-reset>לכל המתכונים</button></div>`;
     $$('[data-cat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === L.cat)));
     $('[data-few]').setAttribute('aria-pressed', String(L.few));
     $('[data-short]').setAttribute('aria-pressed', String(L.short));
-    $('[data-favonly]').setAttribute('aria-pressed', String(L.fav));
     $$('[data-fridge]').forEach(b => b.setAttribute('aria-pressed', String(L.fridge.has(b.dataset.fridge))));
-    const nOn = L.few + L.short + L.fav + L.fridge.size, fn = $('[data-filt-n]');
+    const nOn = L.few + L.short + L.fridge.size, fn = $('[data-filt-n]');
     if (fn) { fn.textContent = nOn ? String(nOn) : ''; fn.closest('[data-filt]').classList.toggle('is-on', nOn > 0); fn.closest('[data-filt]').setAttribute('aria-label', !nOn ? 'סינון' : nOn === 1 ? 'סינון, סינון אחד פעיל' : `סינון, ${nOn} סינונים פעילים`); }
     const p = new URLSearchParams();
-    if (L.q) p.set('q', L.q); if (L.cat) p.set('cat', L.cat); if (L.fav) p.set('fav', '1'); if (L.few) p.set('few', '1'); if (L.short) p.set('short', '1');
+    if (L.q) p.set('q', L.q); if (L.cat) p.set('cat', L.cat); if (L.few) p.set('few', '1'); if (L.short) p.set('short', '1');
     if (L.fridge.size) p.set('fridge', [...L.fridge].join(','));
     try { history.replaceState(null, '', '#/recipes' + (p.toString() ? '?' + p : '')); } catch (e) { /* ignore */ }
   }
@@ -421,10 +403,34 @@
     if (!r) return notFound();
     if (r.type === 'article') return articleView(r);
     if (r.type === 'external') return externalView(r);
-    const checked = new Set(store.get('kw:ing:' + r.slug, []));
-    const done = new Set(store.get('kw:step:' + r.slug, []));
+    // גרסה לא טבעונית (שדה nonVegan במתכון). הבחירה נשמרת ועוברת איתכם בין המתכונים
+    const NV = r.nonVegan;
+    let diet = NV && store.get('kw:diet', 'vegan') === 'regular' ? 'regular' : 'vegan';
+    const ver = () => diet === 'regular' ? { ...r, tagline: NV.tagline || r.tagline, ingredients: NV.ingredients || r.ingredients, steps: NV.steps || r.steps } : r;
+    const ingKey = () => 'kw:ing:' + r.slug + (diet === 'regular' && NV.ingredients ? ':nv' : '');
+    const stepKey = () => 'kw:step:' + r.slug + (diet === 'regular' && NV.steps ? ':nv' : '');
+    const base = new Set(items(r));
+    const ingsHTML = v => {
+      const checked = new Set(store.get(ingKey(), []));
+      let ix = -1;
+      return v.ingredients.map(t => {
+        if (typeof t !== 'string') return `<li class="h">${esc(t.heading)}</li>`;
+        const sw = v !== r && !base.has(t); // מרכיב שהוחלף בגרסה הלא טבעונית
+        return `<li${sw ? ' class="is-swap"' : ''}><label class="ing"><input type="checkbox" data-i="${++ix}" ${checked.has(ix) ? 'checked' : ''}><i class="ing__ic" aria-hidden="true">${ingIcon(t)}</i><span>${esc(t)}${sw ? ' <small class="ing__swap">הוחלף</small>' : ''}</span></label></li>`;
+      }).join('');
+    };
+    const stepsHTML = v => {
+      const done = new Set(store.get(stepKey(), []));
+      return v.steps.map((s, n) => `
+                <li class="step ${done.has(n) ? 'done' : ''}" data-step="${n}">
+                  <button class="step__n" type="button" aria-pressed="${done.has(n)}" aria-label="שלב ${n + 1}: סימון כבוצע"><span class="num">${n + 1}</span><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button>
+                  <div><p class="step__txt">${esc(s)}</p>${timerBtn(r, n + 1, s)}</div>
+                </li>`).join('');
+    };
+    // בראש המתכון רק זמן וכמות, בשורה אחת. מספר המצרכים והשלבים כבר מופיע ליד הרשימות עצמן, ולכן מוצג כאן רק כשאין זמן וכמות
+    const pillsHTML = v => `${r.time ? `<span class="pill" title="הערכה">${ICON.timer}${fmtTime(r.time)}</span>` : ''}${r.yield ? `<span class="pill" title="הערכה">${esc(r.yield)}</span>` : ''}${r.time || r.yield ? '' : `<span class="pill">${ICON.ing}${items(v).length} מצרכים</span><span class="pill">${ICON.steps}${v.steps.length} שלבים</span>`}${r.vegan && v === r ? '<span class="pill">טבעוני</span>' : ''}`;
+    const v0 = ver();
     const related = [...plain.filter(x => x !== r && x.cat.key === r.cat.key), ...plain.filter(x => x !== r && x.cat.key !== r.cat.key)].slice(0, 4);
-    let ix = -1;
     const shareUrl = window.SITE_URL ? `${window.SITE_URL}/recipe/${encodeURIComponent(r.slug)}/` : location.href.split('#')[0] + href(r);
     return {
       title: `${r.title} | קרן וולף`,
@@ -437,16 +443,22 @@
             <div class="rhead__info">
               <a class="tag tag--${esc(r.cat.key)}" href="#/recipes?cat=${esc(r.cat.key)}" style="text-decoration:none">${esc(r.cat.name)}</a>
               <h1>${esc(r.title)}</h1>
-              ${r.tagline ? `<p class="rhero__lead">${esc(r.tagline)}</p>` : ''}
+              ${v0.tagline ? `<p class="rhero__lead">${esc(v0.tagline)}</p>` : ''}
               <p class="rhero__by">מאת קרן וולף</p>
-              <div class="pills">${r.time ? `<span class="pill" title="הערכה">${ICON.timer}${fmtTime(r.time)}</span>` : ''}${r.yield ? `<span class="pill" title="הערכה">${esc(r.yield)}</span>` : ''}<span class="pill">${ICON.ing}${r.count} מצרכים</span><span class="pill">${ICON.steps}${r.steps.length} שלבים</span>${r.vegan ? '<span class="pill">טבעוני</span>' : ''}</div>
+              ${NV ? `<div class="diet" role="group" aria-label="גרסת המתכון" data-v="${diet}">
+                <i class="diet__thumb" aria-hidden="true"></i>
+                <button class="diet__opt" type="button" data-diet="vegan" aria-pressed="${diet === 'vegan'}">טבעוני</button>
+                <button class="diet__opt" type="button" data-diet="regular" aria-pressed="${diet === 'regular'}">לא טבעוני</button>
+              </div>` : ''}
+              <div class="pills">${pillsHTML(v0)}</div>
               <div class="actions">
                 <button class="btn btn--solid" type="button" data-jump>${ICON.list}קפיצה למתכון</button>
                 <button class="btn" type="button" data-cook>${ICON.cook}מצב בישול</button>
-                <button class="btn fav-btn" type="button" data-fav="${esc(r.slug)}" data-fav-label aria-pressed="${favs.has(r.slug)}">${ICON.heart.replace('<svg', '<svg width="20" height="20" style="stroke:currentColor;stroke-width:2;fill:none"')}<span>${favs.has(r.slug) ? 'שמור' : 'שמירה'}</span></button>
-                ${IN_VIEWER ? '' : `<button class="btn btn--icon" type="button" data-print aria-label="הדפסה" title="הדפסה">${ICON.print}</button>`}
-                <button class="btn btn--icon" type="button" data-copy aria-label="העתקת קישור" title="העתקת קישור">${ICON.link}</button>
-                <a class="btn btn--icon" href="https://wa.me/?text=${encodeURIComponent(r.title + ' ' + shareUrl)}" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" title="שיתוף בוואטסאפ">${ICON.wa}</a>
+                <div class="actions__icons">
+                  ${IN_VIEWER ? '' : `<button class="btn btn--icon" type="button" data-print aria-label="הדפסה" title="הדפסה">${ICON.print}</button>`}
+                  <button class="btn btn--icon" type="button" data-copy aria-label="העתקת קישור" title="העתקת קישור">${ICON.link}</button>
+                  <a class="btn btn--icon" href="https://wa.me/?text=${encodeURIComponent(r.title + ' ' + shareUrl)}" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" title="שיתוף בוואטסאפ">${ICON.wa}</a>
+                </div>
               </div>
             </div>
           </header>
@@ -456,9 +468,7 @@
           <div class="rbody" id="recipe-body">
             <aside class="ings" aria-labelledby="ing-h">
               <h2 id="ing-h">מצרכים</h2>
-              <ul>${r.ingredients.map(t => typeof t === 'string'
-                ? `<li><label class="ing"><input type="checkbox" data-i="${++ix}" ${checked.has(ix) ? 'checked' : ''}><i class="ing__ic" aria-hidden="true">${ingIcon(t)}</i><span>${esc(t)}</span></label></li>`
-                : `<li class="h">${esc(t.heading)}</li>`).join('')}</ul>
+              <ul>${ingsHTML(v0)}</ul>
               <div class="ings__tools"><button class="btn btn--sm" type="button" data-shop>${ICON.list}העתקת רשימת קניות</button></div>
             </aside>
             <div>
@@ -466,11 +476,7 @@
                 <h2>אופן ההכנה</h2>
                 <div class="progress"><small data-prog-text></small><div class="bar" aria-hidden="true"><i data-prog-bar></i></div></div>
               </div>
-              <ol class="steps">${r.steps.map((s, n) => `
-                <li class="step ${done.has(n) ? 'done' : ''}" data-step="${n}">
-                  <button class="step__n" type="button" aria-pressed="${done.has(n)}" aria-label="שלב ${n + 1}: סימון כבוצע"><span class="num">${n + 1}</span><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button>
-                  <div><p class="step__txt">${esc(s)}</p>${timerBtn(r, n + 1, s)}</div>
-                </li>`).join('')}</ol>
+              <ol class="steps">${stepsHTML(v0)}</ol>
               ${S.recipeOutro ? `<p class="outro">${esc(S.recipeOutro)} <a href="${esc(S.instagram)}" target="_blank" rel="noopener" dir="ltr">${esc(S.instagramHandle)}</a></p>` : ''}
             </div>
           </div>
@@ -484,24 +490,46 @@
       </section>`,
       after() {
         const prog = () => {
-          const n = $$('.step.done').length, t = r.steps.length;
+          const n = $$('.step.done').length, t = ver().steps.length;
           $('[data-prog-text]').textContent = n ? (n === t ? 'סיימתם. בתיאבון!' : `הושלמו ${n} מתוך ${t}`) : `${t} שלבים`;
           $('[data-prog-bar]').style.width = (n / t * 100) + '%';
         };
-        prog();
-        $$('.ing input').forEach(cb => cb.addEventListener('change', () => store.set('kw:ing:' + r.slug, $$('.ing input:checked').map(x => +x.dataset.i))));
-        $$('.step__n').forEach(b => b.addEventListener('click', () => {
-          const li = b.closest('.step'); li.classList.toggle('done'); b.setAttribute('aria-pressed', String(li.classList.contains('done')));
-          store.set('kw:step:' + r.slug, $$('.step.done').map(x => +x.dataset.step)); prog();
-        }));
+        // נקרא שוב אחרי כל החלפת גרסה, כי הרשימות נבנות מחדש
+        const bind = () => {
+          $$('.ing input').forEach(cb => cb.addEventListener('change', () => store.set(ingKey(), $$('.ing input:checked').map(x => +x.dataset.i))));
+          $$('.step__n').forEach(b => b.addEventListener('click', () => {
+            const li = b.closest('.step'); li.classList.toggle('done'); b.setAttribute('aria-pressed', String(li.classList.contains('done')));
+            store.set(stepKey(), $$('.step.done').map(x => +x.dataset.step)); prog();
+          }));
+          prog();
+        };
+        bind();
         const pr = $('[data-print]'); if (pr) pr.addEventListener('click', () => window.print());
         $('[data-copy]').addEventListener('click', () => copyText(shareUrl, 'הקישור הועתק'));
         $('[data-shop]').addEventListener('click', () => {
-          const list = items(r).filter((_, k) => !$(`.ing input[data-i="${k}"]`).checked);
+          const list = items(ver()).filter((_, k) => !$(`.ing input[data-i="${k}"]`).checked);
           if (!list.length) return toast('סימנתם שיש הכול. אין מה לקנות!');
-          copyText(`רשימת קניות: ${r.title}\n` + list.map(t => '• ' + t).join('\n'), 'רשימת הקניות הועתקה');
+          copyText(`רשימת קניות: ${r.title}${diet === 'regular' ? ' (לא טבעוני)' : ''}\n` + list.map(t => '• ' + t).join('\n'), 'רשימת הקניות הועתקה');
         });
-        $('[data-cook]').addEventListener('click', () => cookMode(r));
+        $('[data-cook]').addEventListener('click', () => cookMode(ver()));
+        // מתג טבעוני / לא טבעוני: מחליף את משפט הפתיחה, המצרכים והשלבים בלי לטעון את הדף מחדש
+        const dg = $('.diet');
+        if (dg) $$('[data-diet]', dg).forEach(b => b.addEventListener('click', () => {
+          if (b.dataset.diet === diet) return;
+          diet = b.dataset.diet; store.set('kw:diet', diet); dg.dataset.v = diet;
+          $$('[data-diet]', dg).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.diet === diet)));
+          const v = ver(), lead = $('.rhead .rhero__lead'), ul = $('.ings ul'), ol = $('.steps');
+          const fill = () => {
+            if (lead) lead.textContent = v.tagline || '';
+            $('.rhead .pills').innerHTML = pillsHTML(v);
+            ul.innerHTML = ingsHTML(v); ol.innerHTML = stepsHTML(v); bind();
+          };
+          const parts = [lead, ul, ol].filter(Boolean);
+          const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-nomotion');
+          if (calm) fill();
+          else { parts.forEach(p => p.classList.add('is-swapping')); setTimeout(() => { fill(); parts.forEach(p => p.classList.remove('is-swapping')); }, 200); }
+          toast(diet === 'regular' ? 'עכשיו מוצגת הגרסה הלא טבעונית' : 'עכשיו מוצגת הגרסה הטבעונית');
+        }));
       },
     };
   }
@@ -676,8 +704,6 @@
     const fm0 = $('[data-fmenu]'); if (fm0 && fm0.open && !fm0.contains(t)) fm0.open = false;
     const a = t.closest('a[href^="#/"]');
     if (a && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); go(a.getAttribute('href'), a); return; }
-    const fav = t.closest('[data-fav]');
-    if (fav) { e.preventDefault(); toggleFav(fav.dataset.fav, fav); return; }
     const fr = t.closest('[data-fridge]');
     if (fr) {
       const l = fr.dataset.fridge; if (fridgeSel.has(l)) fridgeSel.delete(l); else fridgeSel.add(l);
@@ -689,8 +715,7 @@
     if (t.closest('[data-more]')) { limit += 24; renderList(); return; }
     if (t.closest('[data-few]')) { L.few = !L.few; renderList(); return; }
     if (t.closest('[data-short]')) { L.short = !L.short; renderList(); return; }
-    if (t.closest('[data-favonly]')) { L.fav = !L.fav; renderList(); return; }
-    if (t.closest('[data-reset]')) { L = { q: '', cat: '', fav: false, few: false, short: false, fridge: new Set() }; fridgeSel = L.fridge; const q = $('#q'); if (q) q.value = ''; renderList(); return; }
+    if (t.closest('[data-reset]')) { L = { q: '', cat: '', few: false, short: false, fridge: new Set() }; fridgeSel = L.fridge; const q = $('#q'); if (q) q.value = ''; renderList(); return; }
     if (t.closest('[data-surprise]')) { surprise(); return; }
     if (t.closest('[data-jump]')) { const b = $('#recipe-body'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const tm =t.closest('[data-timer]'); if (tm) { startTimer(+tm.dataset.timer, tm.dataset.label); return; }
@@ -743,7 +768,7 @@
     const nav = { recipes: 'recipes', recipe: 'recipes', contact: 'contact' }[name];
     if (nav) $(`.nav a[data-nav="${nav}"]`).setAttribute('aria-current', 'page');
     $$('.dock a').forEach(a => a.removeAttribute('aria-current'));
-    const dk = name === 'home' ? 'home' : name === 'contact' ? 'contact' : (name === 'recipes' && query.get('fav') === '1') ? 'fav' : (name === 'recipes' || name === 'recipe') ? 'recipes' : '';
+    const dk = name === 'home' ? 'home' : name === 'contact' ? 'contact' : (name === 'recipes' || name === 'recipe') ? 'recipes' : '';
     if (dk) $(`.dock a[data-dock="${dk}"]`).setAttribute('aria-current', 'page');
     if (name !== 'home' && name !== 'recipes') fridgeSel = new Set();
     if (v.after) v.after();
@@ -770,6 +795,5 @@
   }
   window.addEventListener('popstate', () => { if (/^#\//.test(location.hash) || !location.hash) { cur = location.hash || metaRoute; swap(); } });
 
-  updateFavCount(false);
   route();
 })();

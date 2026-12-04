@@ -103,9 +103,6 @@ html { scroll-padding-block: 96px 104px; }
 .nav a { color: var(--muted); transition: color .2s, border-color .2s; }
 .nav a:hover { color: var(--ink); border-color: var(--gold-line); }
 .nav a[aria-current="page"] { color: var(--ink); border-color: var(--gold); }
-.favlink { background: var(--ink); color: var(--on-dark); box-shadow: inset 0 0 0 1px rgba(210, 178, 124, .45); transition: transform .35s var(--spring), background .2s; }
-.favlink:hover { background: #000; transform: scale(1.06); }
-.favlink b { background: var(--coral); color: #fff; }
 @media (min-width: 901px) {
   .top--scrolled .top__row { min-height: 62px; }
   .brand__mark, .brand__word { transition: width .4s var(--ease); }
@@ -262,11 +259,6 @@ html { scroll-padding-block: 96px 104px; }
 .card__meta { justify-content: center; color: var(--muted); font-weight: 400; font-size: .84rem; padding-top: 2px; }
 .card__meta svg.i { stroke: var(--bronze); }
 .card__score { top: auto; bottom: 9%; inset-inline: 0; margin-inline: auto; width: max-content; background: var(--ink); color: var(--on-dark); font-size: .78rem; }
-.fav { top: 0; inset-inline-end: 4%; width: 40px; height: 40px; background: var(--glass-dark); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--on-dark);
-  box-shadow: inset 0 0 0 1px rgba(210, 178, 124, .4), 0 10px 20px -10px rgba(29, 26, 23, .8); transition: transform .35s var(--spring), background .2s; }
-.fav:hover { background: var(--ink); transform: scale(1.1); }
-.fav:active { transform: scale(.85); }
-.fav[aria-pressed="true"] { color: var(--coral); }
 @media (max-width: 560px) {
   .grid { grid-template-columns: 1fr 1fr; gap: 24px 10px; }
   .card { border-radius: 22px; }
@@ -275,8 +267,6 @@ html { scroll-padding-block: 96px 104px; }
   .card h3 { font-size: .98rem; }
   .card .tag { display: none; }
   .card__meta { font-size: .74rem; gap: 8px; }
-  .fav { width: 34px; height: 34px; }
-  .fav svg { width: 18px; height: 18px; }
 }
 
 /* ---------- מאסטר שף ---------- */
@@ -358,12 +348,40 @@ html { scroll-padding-block: 96px 104px; }
 .rhead .rhero__by { color: var(--bronze); font-family: var(--font-display); font-weight: 500; font-size: 1.02rem; margin-top: 8px; }
 .rhead .pills, .rhead .actions { justify-content: center; }
 .rhead .actions { gap: 8px; }
+/* שני הכפתורים הראשיים בשורה אחת, ושלושת העיגולים (הדפסה, קישור, וואטסאפ) תמיד בשורה משלהם מתחת */
+.actions__icons { flex-basis: 100%; display: flex; justify-content: center; gap: 8px; }
+@media (max-width: 560px) { .rhead .actions > .btn { flex: 1 1 0; min-width: 0; padding-inline: 10px; gap: 6px; font-size: .92rem; white-space: nowrap; } }
+@media (max-width: 360px) { .rhead .actions > .btn { flex-basis: 100%; } } /* מסך צר מאוד: כל כפתור בשורה משלו, כדי שהטקסט לא ייחתך */
 .btn--icon { width: 48px; padding: 0; flex: none; }
 .btn--icon svg { width: 20px; height: 20px; }
 .pill { background: rgba(255, 251, 245, .6); color: var(--ink); border: 1px solid var(--gold-line); font-weight: 400; }
 .pill svg.i { stroke: var(--bronze); }
-.actions .fav-btn[aria-pressed="true"] { color: var(--coral); border-color: var(--coral); }
+/* פרטי המתכון (זמן, כמות, מצרכים, שלבים): שורה אחת עדינה עם קו זהב בין הפרטים, בלי "כדורים" */
+.rhead .pills { gap: 6px 0; margin-top: 14px; }
+.rhead .pill { gap: 6px; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: .9rem; line-height: 1.5; white-space: nowrap; }
+.rhead .pill + .pill { border-inline-start: 1px solid var(--gold-line); }
+.rhead .pill svg.i { width: 16px; height: 16px; }
+@media (max-width: 560px) { .rhead .pill { padding: 0 8px; font-size: .8rem; gap: 4px; } .rhead .pill svg.i { width: 14px; height: 14px; } }
 @keyframes plate-in { from { opacity: 0; transform: rotate(-40deg) scale(.88); } }
+/* מתג טבעוני / לא טבעוני: גלולת זכוכית עם "אגם" כהה שגולש לצד הנבחר */
+.diet { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 300px); margin-top: 16px; padding: 4px; border-radius: 99px;
+  background: rgba(255, 251, 245, .62); border: 1px solid var(--gold-line); box-shadow: var(--shine); }
+.diet__thumb { position: absolute; top: 4px; bottom: 4px; inset-inline-start: 4px; width: calc(50% - 4px); border-radius: 99px; background: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(210, 178, 124, .45), 0 10px 20px -10px rgba(29, 26, 23, .7); transition: transform .5s var(--spring); }
+.diet[data-v="regular"] .diet__thumb { transform: translateX(-100%); } /* האתר מימין לשמאל: הצד השני הוא שמאלה */
+.diet__opt { position: relative; z-index: 1; min-height: 44px; padding: 0 14px; border: 0; border-radius: 99px; background: none; font: inherit; font-weight: 500;
+  color: var(--ink); cursor: pointer; transition: color .3s var(--ease); }
+.diet__opt:not([aria-pressed="true"]):hover { color: var(--bronze); }
+.diet__opt[aria-pressed="true"] { color: var(--on-dark); cursor: default; }
+.diet__opt:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* החלפת הגרסה: הרשימות דוהות ועולות בחזרה */
+.ings ul, .steps, .rhead .rhero__lead { transition: opacity .2s var(--ease), transform .2s var(--ease); }
+.is-swapping { opacity: 0; transform: translateY(6px); }
+.ing__swap { display: inline-block; margin-inline-start: 4px; padding: 0 8px; border-radius: 99px; border: 1px solid var(--gold-line); background: rgba(255, 251, 245, .85);
+  color: var(--bronze); font-size: .72rem; font-weight: 500; line-height: 1.6; vertical-align: middle; }
+.ings li.is-swap .ing__ic { box-shadow: 0 0 0 2px var(--gold); }
+.card__alt { color: var(--bronze); font-size: .78rem; font-weight: 500; }
+@media (max-width: 560px) { .card__alt { font-size: .7rem; } }
 @media (max-width: 900px) {
   .rhead { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .rhead__plate { grid-column: 1; grid-row: 1; width: min(78vw, 380px); margin: 0; justify-self: center; }
@@ -491,6 +509,7 @@ html.a11y-contrast .mc::before, html.a11y-contrast .mc::after { display: none !i
 /* הלוגו הכהה הופך לבהיר על הרקע השחור של מצב ניגודיות גבוהה */
 html.a11y-contrast .brand img, html.a11y-contrast .foot__brand img { filter: invert(1); }
 html.a11y-contrast .dock a[aria-current="page"] { background: #ffea00 !important; color: #000 !important; }
+html.a11y-contrast .diet__opt[aria-pressed="true"] { background: #ffea00 !important; color: #000 !important; }
 
 /* ---------- הופעה בגלילה ומעברים ---------- */
 .fx .rv { opacity: 0; transform: translateY(34px) scale(.98);
@@ -513,6 +532,7 @@ main.page-in { animation: pagein .7s var(--ease); }
   .rhead__info { padding: 0; margin: 0; box-shadow: none; background: none; border: 0; text-align: start; align-items: start; }
   .rhead__plate { width: 50mm; margin: 0; border-width: 0; outline: 0; box-shadow: none; animation: none; }
   .rhead .pills { justify-content: start; }
+  .diet { display: none !important; }
   .ings, .outro, .step { box-shadow: none; background: none; border: 0; }
   .step { padding-inline: 0; }
   h1, h2, .step__txt, .ing span { color: #000 !important; }
