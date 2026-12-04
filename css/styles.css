@@ -606,3 +606,136 @@ h1, h2, .card h3, .mc__card b, .dice__card b { font-family: var(--font-display);
   .fav { top: 12px; inset-inline-end: 12px; width: 36px; height: 36px; }
   .fav svg { width: 19px; height: 19px; }
 }
+
+/* =====================================================================
+ * צבעים לפי הרפרנסים (סבב 2): רקע פסטל מטושטש (אפרסק, ורוד, מנטה),
+ * כרטיסים שקופים-מטושטשים ("זכוכית"), טקסט וכפתורים שחורים, הדגשה בוורוד-אלמוג.
+ * הירוק נשאר רק בלוגו.
+ * ===================================================================== */
+:root {
+  --bg: #efebe8;
+  --glass: rgba(255,255,255,.58);
+  --glass-strong: rgba(255,255,255,.82);
+  --glass-line: rgba(255,255,255,.75);
+  --accent: #ff5a73;        /* ורוד-אלמוג, לאייקונים ולב */
+  --accent-ink: #c8243f;    /* ורוד כהה לטקסט קטן (ניגודיות AA) */
+  --muted: #55524f;
+  --font-display: var(--font);
+  --shadow: 0 20px 50px -28px rgba(60,40,40,.35);
+}
+body { background: var(--bg); position: relative; }
+body::before { content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 34% at 12% 18%, rgba(255,190,160,.75), transparent 70%),
+    radial-gradient(34% 30% at 88% 12%, rgba(255,170,190,.65), transparent 70%),
+    radial-gradient(40% 36% at 80% 78%, rgba(190,225,180,.7), transparent 70%),
+    radial-gradient(36% 34% at 18% 86%, rgba(255,215,150,.6), transparent 70%),
+    var(--bg);
+  filter: blur(30px); }
+h1, h2, .card h3, .mc__card b, .dice__card b { font-family: var(--font); font-weight: 800; letter-spacing: -.015em; }
+.eyebrow, .rcard .rhero__by { color: var(--accent-ink); font-family: var(--font); font-weight: 600; }
+
+/* זכוכית */
+.top { background: rgba(255,255,255,.45); border-bottom: 1px solid var(--glass-line); }
+.card, .ings, .rcard, .contact-card, .empty, .mc, .bigsearch, .fmenu__btn, .btn, .chip, .favlink, .top__search input, .mini, .mc__card, .fact, .pill, .tag {
+  background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
+.card, .ings, .rcard, .contact-card, .empty, .mc { border: 1px solid var(--glass-line); box-shadow: var(--shadow); }
+.btn, .chip, .fmenu__btn, .top__search input { box-shadow: 0 0 0 1px var(--glass-line) inset; }
+.btn:hover, .chip:hover, .fmenu__btn:hover { background: var(--glass-strong); box-shadow: 0 0 0 1px var(--ink) inset; }
+.btn--solid, .btn[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: 0 14px 26px -14px rgba(0,0,0,.7); }
+.btn--solid:hover { background: #000; }
+.bigsearch { box-shadow: var(--shadow), 0 0 0 1px var(--glass-line) inset; }
+.fmenu__panel, .a11y-panel { background: var(--glass-strong); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+.section--tint { background: transparent; }
+.mc { background: var(--glass); }
+.mc__card, .fact, .pill, .tag { background: rgba(255,255,255,.7); }
+.ings li:not(.h), .step { border-color: rgba(31,31,31,.1); }
+.rail__item img { border-color: rgba(255,255,255,.85); }
+.plate { background: rgba(255,255,255,.7); }
+
+/* הדגשה ורודה */
+.fav { background: rgba(255,255,255,.85); }
+.fav[aria-pressed="true"], .actions .fav-btn[aria-pressed="true"] { color: var(--accent); }
+.favlink b, .card__score { background: var(--accent); color: #fff; }
+.card__meta, .card__meta svg.i { color: var(--muted); }
+.pill svg.i, .card__meta svg.i, .bigsearch svg, .top__search svg { stroke: var(--accent-ink); }
+.nav a:hover { border-color: var(--accent); }
+.step.done .step__n { background: var(--accent-ink); }
+.progress .bar { background: rgba(31,31,31,.1); }
+.progress .bar i { background: var(--accent); }
+.mc__quote { border-color: var(--accent); }
+.foot__col b { color: #ffb3c0; }
+.foot { background: #141414; }
+
+/* ---------- אפקטים ואינטראקציה (js/fx.js) ---------- */
+body::before { animation: blobs 26s ease-in-out infinite alternate; }
+@keyframes blobs { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-3%,2%,0) scale(1.06) rotate(4deg); } 100% { transform: translate3d(3%,-2%,0) scale(1.02) rotate(-3deg); } }
+
+.top { transition: background .3s, box-shadow .3s; }
+.top__row { transition: min-height .3s; }
+.top--scrolled { background: rgba(255,255,255,.62); box-shadow: 0 10px 30px -20px rgba(0,0,0,.35); }
+@media (min-width: 901px) { .top--scrolled .top__row { min-height: 60px; } .brand__mark, .brand__word { transition: width .3s; } .top--scrolled .brand__mark { width: 36px; } .top--scrolled .brand__word { width: 58px; } }
+
+.fx .rv { opacity: 0; transform: translateY(26px) scale(.985); transition: opacity .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), transform .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms); }
+.fx .rv.in { opacity: 1; transform: none; }
+
+/* כרטיסים: הטיה והשתקפות */
+.card, .mc__card { transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, opacity .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms); }
+.card.tilting, .mc__card.tilting { transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) translateY(-6px); box-shadow: 0 40px 60px -30px rgba(60,30,30,.5); transition: transform .08s linear, box-shadow .3s; }
+.card::before, .mc__card::before { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.55), transparent 45%); mix-blend-mode: soft-light; }
+.mc__card { position: relative; }
+.card.tilting::before, .mc__card.tilting::before { opacity: 1; }
+.card__media img { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+.card:hover .card__media img { transform: scale(1.08); }
+.fav { transition: transform .2s cubic-bezier(.3,1.6,.5,1), background .2s; }
+.fav:active { transform: scale(.85); }
+
+/* צלחות בדף הבית: ריחוף ותזוזה עם העכבר */
+.plates { transform: translate3d(var(--px, 0), var(--py, 0), 0); transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.plate { animation: float 7s ease-in-out infinite; }
+.plate--1 { animation-delay: -2s; animation-duration: 8s; } .plate--2 { animation-delay: -4s; animation-duration: 6.5s; } .plate--3 { animation-delay: -1s; animation-duration: 9s; }
+.plate--0 img { animation: spin 60s linear infinite; }
+@keyframes float { 50% { translate: 0 -12px; } }
+@keyframes spin { to { rotate: 360deg; } }
+.plate.tilting { transform: perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) scale(1.04); }
+
+/* קטגוריות */
+.rail__item img { transition: transform .4s cubic-bezier(.3,1.5,.5,1), box-shadow .3s; }
+.rail__item:hover img { transform: translateY(-6px) scale(1.08) rotate(-4deg); }
+
+/* כפתורים: אדווה, לחיצה וברק */
+.btn, .chip, .fmenu__btn { position: relative; overflow: hidden; transition: transform .2s cubic-bezier(.3,1.5,.5,1), background .2s, box-shadow .2s, color .2s; }
+.btn:active, .chip:active, .fmenu__btn:active { transform: scale(.96); }
+.ripple { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: currentColor; opacity: .25; pointer-events: none; animation: ripple .6s ease-out forwards; }
+@keyframes ripple { to { transform: scale(28); opacity: 0; } }
+.btn--solid::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.28) 50%, transparent 70%); transform: translateX(-120%); transition: transform .7s; pointer-events: none; }
+.btn--solid:hover::after { transform: translateX(120%); }
+.bigsearch { transition: box-shadow .3s, transform .3s; }
+.bigsearch:focus-within { transform: translateY(-2px) scale(1.01); }
+
+/* שלבים */
+.step { transition: background .25s, opacity .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), transform .7s cubic-bezier(.2,.7,.2,1) var(--d, 0ms); border-radius: 18px; }
+.step:hover { background: rgba(255,255,255,.45); }
+.step__n { transition: transform .25s cubic-bezier(.3,1.6,.5,1), background .25s; }
+.step.done .step__n { animation: pop .4s; }
+.ing { transition: opacity .2s; border-radius: 10px; }
+.ing:hover { background: rgba(255,255,255,.5); }
+
+/* תמונת המתכון: זום עדין בכניסה */
+.rhero2__img img { animation: kenburns 1.6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes kenburns { from { transform: scale(1.12); filter: blur(6px); } to { transform: none; filter: none; } }
+.rhero2__title { animation: rise .9s .15s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(30px); } }
+
+/* מעבר בין עמודים */
+main.page-in { animation: pagein .5s cubic-bezier(.2,.7,.2,1); }
+@keyframes pagein { from { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, .plate, .plate--0 img, .rhero2__img img, .rhero2__title, main.page-in { animation: none !important; }
+  .fx .rv { opacity: 1; transform: none; }
+  .card.tilting, .mc__card.tilting, .plate.tilting { transform: none; }
+}
+html.a11y-nomotion .fx .rv, html.a11y-nomotion .rv { opacity: 1 !important; transform: none !important; }
+html.a11y-nomotion .card.tilting, html.a11y-nomotion .plate.tilting { transform: none !important; }
