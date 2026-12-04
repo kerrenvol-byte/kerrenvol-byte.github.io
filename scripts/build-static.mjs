@@ -45,12 +45,12 @@ const write = (rel, html) => { const f = path.join(OUT, rel, 'index.html'); fs.m
 const urls = [{ loc: '/', pri: '1.0' }];
 const plain = RECIPES.filter(r => !r.type);
 fs.writeFileSync(path.join(OUT, 'index.html'), page({
-  route: '', title: 'קרן וולף | מתכונים טבעוניים פשוטים', desc: SITE.hero.lead, urlPath: '/', image: plain[0] && plain[0].image,
+  route: '', title: 'קרן וולף | מתכונים פשוטים', desc: SITE.hero.lead, urlPath: '/', image: plain[0] && plain[0].image,
   body: `<h1>${esc(SITE.hero.title)}</h1><p>${esc(SITE.hero.lead)}</p><ul>${plain.map(r => `<li><a href="recipe/${enc(r.slug)}/">${esc(r.title)}</a></li>`).join('')}</ul>`,
 }));
 
 for (const [key, route, title, desc] of [
-  ['recipes', '#/recipes', 'כל המתכונים | קרן וולף', 'כל המתכונים הטבעוניים של קרן וולף: חיפוש לפי שם, מרכיב או מה שיש במקרר.'],
+  ['recipes', '#/recipes', 'כל המתכונים | קרן וולף', 'כל המתכונים של קרן וולף: חיפוש לפי שם, מרכיב או מה שיש במקרר.'],
   ['about', '#/about', 'קצת עליי | קרן וולף', SITE.about.lead],
   ['contact', '#/contact', 'יצירת קשר | קרן וולף', SITE.contact.lead],
   ['privacy', '#/privacy', 'מדיניות הפרטיות | קרן וולף', 'מדיניות הפרטיות של האתר.'],
@@ -62,7 +62,7 @@ let n = 0;
 for (const r of RECIPES) {
   if (r.type === 'external') continue;
   const cat = catName[r.category] || '';
-  const desc = r.tagline || `${r.title}. מתכון טבעוני פשוט מהמטבח של קרן וולף.`;
+  const desc = r.tagline || `${r.title}. מתכון פשוט מהמטבח של קרן וולף.`;
   const urlPath = `/recipe/${enc(r.slug)}/`;
   let body, jsonld;
   if (r.type === 'article') {
@@ -73,7 +73,7 @@ for (const r of RECIPES) {
     body = `<h1>${esc(r.title)}</h1>${r.tagline ? `<p>${esc(r.tagline)}</p>` : ''}<img src="${esc(r.image)}" alt="${esc(r.imageAlt || r.title)}" width="600" height="600"><h2>מה צריך?</h2><ul>${ing}</ul><h2>יאללה, לעבודה</h2><ol>${(r.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
     jsonld = {
       '@context': 'https://schema.org', '@type': 'Recipe', name: r.title, description: desc, image: [r.image, ...(r.gallery || [])].map(abs),
-      author: { '@type': 'Person', name: 'קרן וולף' }, recipeCategory: cat, inLanguage: 'he', suitableForDiet: 'https://schema.org/VeganDiet',
+      author: { '@type': 'Person', name: 'קרן וולף' }, recipeCategory: cat, inLanguage: 'he', ...(r.vegan ? { suitableForDiet: 'https://schema.org/VeganDiet' } : {}),
       ...(r.time ? { totalTime: `PT${Math.floor(r.time / 60) ? Math.floor(r.time / 60) + 'H' : ''}${r.time % 60 ? (r.time % 60) + 'M' : ''}` } : {}),
       ...(r.yield ? { recipeYield: r.yield } : {}),
       recipeIngredient: (r.ingredients || []).filter(x => typeof x === 'string'),

@@ -185,7 +185,7 @@
     const few = plain.filter(r => !latest.includes(r) && r.count <= S.sections.fewMax).sort((a, b) => a.count - b.count || a.i - b.i).slice(0, 4);
     const mc = S.masterchef;
     return {
-      title: 'קרן וולף | מתכונים טבעוניים פשוטים',
+      title: 'קרן וולף | מתכונים פשוטים',
       html: `
       <section class="hero">
         <div class="wrap hero__grid">
@@ -388,7 +388,7 @@
               <h1>${esc(r.title)}</h1>
               ${r.tagline ? `<p class="rhero__lead">${esc(r.tagline)}</p>` : ''}
               <p class="rhero__by">מאת קרן וולף</p>
-              <div class="pills">${r.time ? `<span class="pill" title="הערכה">${ICON.timer}${fmtTime(r.time)}</span>` : ''}${r.yield ? `<span class="pill" title="הערכה">${esc(r.yield)}</span>` : ''}<span class="pill">${ICON.ing}${r.count} מרכיבים</span><span class="pill">${ICON.steps}${r.steps.length} שלבים</span><span class="pill">טבעוני</span></div>
+              <div class="pills">${r.time ? `<span class="pill" title="הערכה">${ICON.timer}${fmtTime(r.time)}</span>` : ''}${r.yield ? `<span class="pill" title="הערכה">${esc(r.yield)}</span>` : ''}<span class="pill">${ICON.ing}${r.count} מרכיבים</span><span class="pill">${ICON.steps}${r.steps.length} שלבים</span>${r.vegan ? '<span class="pill">טבעוני</span>' : ''}</div>
               <div class="actions">
                 <button class="btn btn--solid" type="button" data-jump>${ICON.list}למרכיבים ולהכנה</button>
                 <button class="btn" type="button" data-cook>${ICON.cook}מצב בישול</button>
