@@ -2,7 +2,7 @@
 // יוצר את התיקייה deploy/ שמעלים לאחסון. לכל מתכון נוצר עמוד אמיתי (/recipe/<שם>/) עם כותרת, תיאור,
 // תוכן וסכמת Recipe של גוגל, כדי שמנועי חיפוש ימצאו אותו.
 // בלי כתובת הדומיין הכול עדיין עובד, אבל בלי sitemap ובלי קישורי שיתוף מלאים.
-import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import crypto from 'node:crypto';
 
 const SITE_URL = (process.argv[2] || '').replace(/\/+$/, '');
 const OUT = 'deploy';
@@ -17,13 +17,31 @@ const template = fs.readFileSync('index.html', 'utf8');
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-const copy = (src, dst) => fs.cpSync(src, dst, { recursive: true, filter: s => !/images[\\/]original/.test(s) });
+const copy = (src, dst) => fs.cpSync(src, dst, { recursive: true, filter: s => !/images[\\/]original|thumb[\\/]manifest\.json$/.test(s) });
 for (const d of ['css', 'js', 'content', 'assets', 'images']) copy(d, path.join(OUT, d));
+// תמונות מוקטנות לכרטיסים (scripts/make-thumbs.py). אם תמונה הוחלפה והמוקטנת לא נוצרה מחדש,
+// מעתיקים את התמונה המלאה במקומה, כדי שבאתר לא תופיע תמונה ישנה
+{
+  const mf = 'images/thumb/manifest.json';
+  const manifest = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : {};
+  const stale = [];
+  fs.mkdirSync(path.join(OUT, 'images/thumb'), { recursive: true });
+  for (const img of new Set(RECIPES.map(r => r.image).filter(Boolean))) {
+    const name = path.basename(img);
+    if (!fs.existsSync(img)) continue;
+    const sha = crypto.createHash('sha1').update(fs.readFileSync(img)).digest('hex');
+    if (manifest[name] !== sha || !fs.existsSync(path.join('images/thumb', name))) {
+      fs.copyFileSync(img, path.join(OUT, 'images/thumb', name));
+      stale.push(name);
+    }
+  }
+  if (stale.length) console.log(`שימו לב: ${stale.length} תמונות מוקטנות לא מעודכנות (${stale.slice(0, 5).join(', ')}${stale.length > 5 ? '...' : ''}). הוצגה התמונה המלאה. להריץ: python scripts/make-thumbs.py`);
+}
 // קבצי אימות בעלות (למשל של Google Search Console) מהתיקייה verify/ מועתקים לשורש האתר
 if (fs.existsSync('verify')) for (const f of fs.readdirSync('verify')) copy(path.join('verify', f), path.join(OUT, f));
 if (SITE_URL) fs.writeFileSync(path.join(OUT, 'content/site-url.js'), `window.SITE_URL = ${JSON.stringify(SITE_URL)};\n`);
 
-function page({ route, title, desc, urlPath, image, jsonld, body, type }) {
+function page({ route, title, desc, urlPath, image, jsonld, body, type, preload }) {
   let h = template;
   h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
   h = h.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`);
@@ -34,6 +52,7 @@ function page({ route, title, desc, urlPath, image, jsonld, body, type }) {
     head += `<link rel="canonical" href="${esc(SITE_URL + urlPath)}">\n<meta property="og:url" content="${esc(SITE_URL + urlPath)}">\n<meta property="og:type" content="${type || 'website'}">\n`;
     if (image) head += `<meta property="og:image" content="${esc(abs(image))}">\n<meta name="twitter:card" content="summary_large_image">\n`;
   }
+  if (preload) head += `<link rel="preload" as="image" href="${esc(preload)}" fetchpriority="high">\n`;
   if (jsonld) head += `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>\n`;
   h = h.replace('<head>', '<head>\n' + head);
   if (SITE_URL) h = h.replace('<script src="content/site.js">', '<script src="content/site-url.js"></script>\n<script src="content/site.js">');
@@ -44,8 +63,10 @@ const write = (rel, html) => { const f = path.join(OUT, rel, 'index.html'); fs.m
 
 const urls = [{ loc: '/', pri: '1.0' }];
 const plain = RECIPES.filter(r => !r.type);
+// הצלחת הגדולה בדף הבית (pick[0] ב-js/app.js) היא התמונה הכי בולטת. מתחילים להוריד אותה מיד, עוד לפני שהקוד נטען
+const heroPlate = RECIPES.find(r => r.slug === 'בורקס-שבלול-גבינה-ותרד');
 fs.writeFileSync(path.join(OUT, 'index.html'), page({
-  route: '', title: 'קרן וולף | מתכונים פשוטים', desc: SITE.hero.lead, urlPath: '/', image: plain[0] && plain[0].image,
+  route: '', title: 'קרן וולף | מתכונים פשוטים', desc: SITE.hero.lead, urlPath: '/', image: plain[0] && plain[0].image, preload: heroPlate && heroPlate.image,
   body: `<h1>${esc(SITE.hero.title)}</h1><p>${esc(SITE.hero.lead)}</p><ul>${plain.map(r => `<li><a href="recipe/${enc(r.slug)}/">${esc((r.nonVegan && r.nonVegan.title) || r.title)}</a></li>`).join('')}</ul>`,
 }));
 

@@ -101,6 +101,9 @@
   const ingIconOf = t => { for (const [re, e] of ING_ICON) if (re.test(t)) return e; return ''; };
   const ingIcon = t => ingIconOf(t.replace(/\s*\([^)]*\)/g, '')) || ingIconOf(t) || '🥄';
 
+  // תמונה מוקטנת (600 פיקסלים) לכרטיסים, לעיגולים ולרקע המטושטש. נוצרת ב-scripts/make-thumbs.py
+  const thumb = src => (src || '').replace(/^images\//, 'images/thumb/');
+
   // ---------- cards ----------
   const card = (r, score, total) => {
     const ext = r.type === 'external', art = r.type === 'article';
@@ -109,7 +112,7 @@
     return `
     <article class="card">
       <div class="card__media">
-        <img src="${esc(r.image)}" alt="" loading="lazy" width="600" height="600">
+        <img src="${esc(thumb(r.image))}" alt="" loading="lazy" decoding="async" width="600" height="600">
         ${score ? `<span class="card__score">${score} מתוך ${total} במקרר</span>` : ''}
       </div>
       <div class="card__body">
@@ -217,7 +220,7 @@
             <div class="hero__actions"><button class="btn" type="button" data-surprise>${ICON.dice}${esc(S.hero.surprise)}</button></div>
           </div>
           <div class="plates" role="group" aria-label="כמה מהמתכונים">
-            ${pick.map((r, k) => `<a class="plate plate--${k}" href="${href(r)}"><img src="${esc(r.image)}" alt="" width="${k ? 240 : 560}" height="${k ? 240 : 560}"><span>${esc(r.title)}</span></a>`).join('')}
+            ${pick.map((r, k) => `<a class="plate plate--${k}" href="${href(r)}"><img src="${esc(k ? thumb(r.image) : r.image)}" alt="" width="${k ? 240 : 560}" height="${k ? 240 : 560}"${k ? ' decoding="async"' : ' fetchpriority="high"'}><span>${esc(r.title)}</span></a>`).join('')}
           </div>
         </div>
       </section>
@@ -226,7 +229,7 @@
         <div class="wrap">
           <div class="section__head"><h2 id="cats-h">${esc(S.sections.categoriesTitle)}</h2></div>
           <div class="rail">
-            ${usedCats.map(c => { const f = plain.find(r => r.cat.key === c.key) || RECIPES.find(r => r.cats.includes(c.key)); const n = catCount(c.key); return `<a class="rail__item" href="#/recipes?cat=${c.key}"><img src="${esc(f.image)}" alt="" width="104" height="104" loading="lazy"><b>${esc(c.name)}</b><small>${n} ${n === 1 ? 'מתכון' : 'מתכונים'}</small></a>`; }).join('')}
+            ${usedCats.map(c => { const f = plain.find(r => r.cat.key === c.key) || RECIPES.find(r => r.cats.includes(c.key)); const n = catCount(c.key); return `<a class="rail__item" href="#/recipes?cat=${c.key}"><img src="${esc(thumb(f.image))}" alt="" width="104" height="104" loading="lazy"><b>${esc(c.name)}</b><small>${n} ${n === 1 ? 'מתכון' : 'מתכונים'}</small></a>`; }).join('')}
           </div>
         </div>
       </section>
@@ -287,7 +290,7 @@
           ${mc.quote ? `<blockquote class="mc__quote">${esc(mc.quote)}</blockquote>` : ''}
           ${(mc.facts || []).length ? `<div class="facts">${mc.facts.map(f => `<div class="fact"><small>${esc(f.label)}</small><b>${esc(f.value)}</b></div>`).join('')}</div>` : ''}
         </div>
-        ${ext.length ? `<div class="mc__cards">${ext.map(r => `<a class="mc__card" href="${esc(r.externalUrl)}" target="_blank" rel="noopener"><img src="${esc(r.image)}" alt="" loading="lazy" width="400" height="400"><span><b>${esc(r.title)}</b><small>${esc(mc.cardCta || 'למתכון המלא')}</small></span></a>`).join('')}</div>` : ''}
+        ${ext.length ? `<div class="mc__cards">${ext.map(r => `<a class="mc__card" href="${esc(r.externalUrl)}" target="_blank" rel="noopener"><img src="${esc(thumb(r.image))}" alt="" loading="lazy" width="400" height="400"><span><b>${esc(r.title)}</b><small>${esc(mc.cardCta || 'למתכון המלא')}</small></span></a>`).join('')}</div>` : ''}
         ${(mc.links || []).length ? `<div class="mc__links">${mc.links.map(l => `<a class="btn btn--sm" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>` : ''}
       </div>
     </section>`;
@@ -399,7 +402,7 @@
     if (!fridgeSel.size) { out.innerHTML = ''; return; }
     const res = fridgeResults(fridgeSel);
     out.innerHTML = res.length
-      ? `<div class="minis">${res.slice(0, 4).map(({ r, score }) => `<a class="mini" href="${href(r)}"><img src="${esc(r.image)}" alt="" width="58" height="58"><span><b>${esc(r.title)}</b><small>${score} מתוך ${fridgeSel.size} במקרר</small></span></a>`).join('')}</div>
+      ? `<div class="minis">${res.slice(0, 4).map(({ r, score }) => `<a class="mini" href="${href(r)}"><img src="${esc(thumb(r.image))}" alt="" width="58" height="58"><span><b>${esc(r.title)}</b><small>${score} מתוך ${fridgeSel.size} במקרר</small></span></a>`).join('')}</div>
          <p style="margin-top:10px"><a class="more" href="#/recipes?fridge=${encodeURIComponent([...fridgeSel].join(','))}">לכל התוצאות (${res.length}) ${ICON.back}</a></p>`
       : '<p class="fridge__empty">אין עדיין מתכון עם השילוב הזה. נסו להוריד מרכיב.</p>';
   }
@@ -629,14 +632,14 @@
     if (reduceMotion) return go(href(target));
     const box = document.createElement('div');
     box.className = 'dice'; box.setAttribute('role', 'status');
-    box.innerHTML = `<div class="dice__card"><img src="${esc(plain[0].image)}" alt=""><b>מערבבים…</b><p>&nbsp;</p></div>`;
+    box.innerHTML = `<div class="dice__card"><img src="${esc(thumb(plain[0].image))}" alt=""><b>מערבבים…</b><p>&nbsp;</p></div>`;
     document.body.append(box);
     const img = $('img', box), title = $('b', box), sub = $('p', box);
     let n = 0;
     const iv = setInterval(() => {
-      const r = plain[n++ % plain.length]; img.src = r.image;
+      const r = plain[n++ % plain.length]; img.src = thumb(r.image);
       if (n > 14) {
-        clearInterval(iv); img.src = target.image; title.textContent = target.title; sub.textContent = 'זה מה שמכינים היום';
+        clearInterval(iv); img.src = thumb(target.image); title.textContent = target.title; sub.textContent = 'זה מה שמכינים היום';
         setTimeout(() => { box.remove(); go(href(target)); }, 1100);
       }
     }, 110);
@@ -771,7 +774,8 @@
     else { v = notFound(); name = '404'; }
     currentView = name;
     main.innerHTML = v.html;
-    setAmbient(name === 'recipe' && bySlug[parts[1]] ? bySlug[parts[1]].image : AMBIENT);
+    // הרקע מטושטש, ולכן מספיקה התמונה המוקטנת. בעמוד מתכון ובדף הבית אותה תמונה כבר נטענת בגודל מלא, אז משתמשים בה
+    setAmbient(name === 'recipe' && bySlug[parts[1]] ? bySlug[parts[1]].image : name === 'home' ? AMBIENT : thumb(AMBIENT));
     document.title = v.title;
     $$('.nav a').forEach(a => a.removeAttribute('aria-current'));
     const nav = { recipes: 'recipes', recipe: 'recipes', contact: 'contact' }[name];

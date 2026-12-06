@@ -18,5 +18,14 @@ for (const f of [...paths].sort()) {
   if (heavy) bad++;
   if (heavy || noBackup) console.log(`${heavy ? 'כבד  ' : 'אזהרה'} ${f} ${kb}KB${heavy ? ' (יעד עד 400KB)' : ''}${noBackup ? ' (אין גיבוי ב-images/original)' : ''}`);
 }
+// תמונות מוקטנות לכרטיסים (images/thumb). אם המקור השתנה מאז שנוצרו, צריך ליצור אותן מחדש
+{
+  const { createHash } = await import('node:crypto');
+  const mf = 'images/thumb/manifest.json';
+  const manifest = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : {};
+  const stale = [...new Set(ctx.window.RECIPES.map(r => r.image).filter(f => f && fs.existsSync(f)))]
+    .filter(f => { const n = f.split('/').pop(); return manifest[n] !== createHash('sha1').update(fs.readFileSync(f)).digest('hex') || !fs.existsSync('images/thumb/' + n); });
+  if (stale.length) { console.log(`אזהרה ${stale.length} תמונות מוקטנות לא מעודכנות (${stale.slice(0, 5).join(', ')}). להריץ: python scripts/make-thumbs.py`); }
+}
 console.log(`${paths.size} תמונות נבדקו, ${bad} בעיות`);
 process.exit(bad ? 1 : 0);
