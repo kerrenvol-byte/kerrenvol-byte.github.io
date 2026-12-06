@@ -17,8 +17,20 @@ const template = fs.readFileSync('index.html', 'utf8');
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
-const copy = (src, dst) => fs.cpSync(src, dst, { recursive: true, filter: s => !/images[\\/]original|thumb[\\/]manifest\.json$/.test(s) });
+// מהתיקייה images/ עולות לשרת רק תמונות שבשימוש: מ-recipes.js (תמונה ראשית, גלריה, תמונות במאמר) או מ-site.js.
+// תמונות של תוכן שהוסר (למשל הסיור באשדוד) נשארות במחשב אבל לא נגישות באתר
+const usedImages = new Set([
+  ...RECIPES.flatMap(r => [r.image, ...(r.gallery || []), ...(r.blocks || []).map(b => b.img)]),
+  ...(JSON.stringify(SITE).match(/images\/[^"'\s)]+/g) || []),
+].filter(Boolean).map(p => path.normalize(p)));
+const skippedImages = [];
+const copy = (src, dst) => fs.cpSync(src, dst, { recursive: true, filter: s => {
+  if (/images[\\/]original|thumb[\\/]manifest\.json$/.test(s)) return false;
+  if (/^images[\\/][^\\/]+\.(webp|jpe?g|png|gif|avif)$/i.test(s) && !usedImages.has(path.normalize(s))) { skippedImages.push(path.basename(s)); return false; }
+  return true;
+} });
 for (const d of ['css', 'js', 'content', 'assets', 'images']) copy(d, path.join(OUT, d));
+if (skippedImages.length) console.log(`${skippedImages.length} תמונות שלא בשימוש לא הועלו: ${skippedImages.join(', ')}`);
 // תמונות מוקטנות לכרטיסים (scripts/make-thumbs.py). אם תמונה הוחלפה והמוקטנת לא נוצרה מחדש,
 // מעתיקים את התמונה המלאה במקומה, כדי שבאתר לא תופיע תמונה ישנה
 {
@@ -76,7 +88,7 @@ for (const [key, route, title, desc] of [
   ['privacy', '#/privacy', 'מדיניות הפרטיות | קרן וולף', 'מדיניות הפרטיות של האתר.'],
   ['accessibility', '#/accessibility', 'הצהרת נגישות | קרן וולף', 'הצהרת הנגישות של האתר.'],
   ['terms', '#/terms', 'תנאי שימוש | קרן וולף', 'תנאי השימוש באתר.'],
-]) { write(key, page({ route, title, desc, urlPath: `/${key}/` })); urls.push({ loc: `/${key}/`, pri: '0.6' }); }
+]) { write(key, page({ route, title, desc, urlPath: `/${key}/`, image: plain[0] && plain[0].image })); urls.push({ loc: `/${key}/`, pri: '0.6' }); } // אותה תמונת שיתוף כמו בדף הבית
 
 // עמוד "קצת עליי" הוסר (4.12.2026). כתובת ישנה מפנה לדף הבית ולא נכנסת ל-sitemap
 write('about', `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${esc((SITE_URL || '') + '/')}"><meta http-equiv="refresh" content="0; url=/"><title>קרן וולף</title></head><body><a href="/">לדף הבית</a></body></html>`);
