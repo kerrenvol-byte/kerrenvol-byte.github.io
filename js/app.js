@@ -59,7 +59,9 @@
     const cats = [r.category, ...(r.also || [])];
     const text = (r.blocks || []).map(b => b.p || '');
     const nv = r.nonVegan ? items(r.nonVegan) : []; // גם המרכיבים של הגרסה הלא טבעונית נכנסים לחיפוש
-    return { ...r, i, cat, cats, steps: r.steps || [], count: its.length, hay: norm([r.title, r.tagline || '', cat.name, ...its, ...nv, ...text].join(' ')) };
+    // כשלגרסה הלא טבעונית יש שם משלה, הוא השם שמוצג בכל האתר (היא הגרסה הראשית). השם הטבעוני נשמר ב-veganTitle
+    const title = (r.nonVegan && r.nonVegan.title) || r.title;
+    return { ...r, title, veganTitle: r.title, i, cat, cats, steps: r.steps || [], count: its.length, hay: norm([title, r.title, r.tagline || '', cat.name, ...its, ...nv, ...text].join(' ')) };
   });
   const bySlug = Object.fromEntries(RECIPES.map(r => [r.slug, r]));
   const usedCats = CATS.filter(c => RECIPES.some(r => r.cats.includes(c.key)));
@@ -407,8 +409,9 @@
     // מי שעובר לטבעוני, הבחירה נשמרת ועוברת איתו בין המתכונים
     const NV = r.nonVegan;
     let diet = !NV || store.get('kw:diet', 'regular') === 'vegan' ? 'vegan' : 'regular';
+    const veg = NV ? { ...r, title: r.veganTitle } : r;
     const reg = NV ? { ...r, tagline: NV.tagline || r.tagline, ingredients: NV.ingredients || r.ingredients, steps: NV.steps || r.steps } : r;
-    const ver = () => diet === 'regular' ? reg : r;
+    const ver = () => diet === 'regular' ? reg : veg;
     const ingKey = () => 'kw:ing:' + r.slug + (diet === 'regular' && NV.ingredients ? ':nv' : '');
     const stepKey = () => 'kw:step:' + r.slug + (diet === 'regular' && NV.steps ? ':nv' : '');
     const ingsHTML = v => {
@@ -424,25 +427,25 @@
       return v.steps.map((s, n) => `
                 <li class="step ${done.has(n) ? 'done' : ''}" data-step="${n}">
                   <button class="step__n" type="button" aria-pressed="${done.has(n)}" aria-label="שלב ${n + 1}: סימון כבוצע"><span class="num">${n + 1}</span><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button>
-                  <div><p class="step__txt">${esc(s)}</p>${timerBtn(r, n + 1, s)}</div>
+                  <div><p class="step__txt">${esc(s)}</p>${timerBtn(v, n + 1, s)}</div>
                 </li>`).join('');
     };
     // בראש המתכון רק זמן וכמות, בשורה אחת. מספר המצרכים והשלבים כבר מופיע ליד הרשימות עצמן, ולכן מוצג כאן רק כשאין זמן וכמות
-    const pillsHTML = v => `${r.time ? `<span class="pill" title="הערכה">${ICON.timer}${fmtTime(r.time)}</span>` : ''}${r.yield ? `<span class="pill" title="הערכה">${esc(r.yield)}</span>` : ''}${r.time || r.yield ? '' : `<span class="pill">${ICON.ing}${items(v).length} מצרכים</span><span class="pill">${ICON.steps}${v.steps.length} שלבים</span>`}${r.vegan && v === r ? '<span class="pill">טבעוני</span>' : ''}`;
+    const pillsHTML = v => `${r.time ? `<span class="pill" title="הערכה">${ICON.timer}${fmtTime(r.time)}</span>` : ''}${r.yield ? `<span class="pill" title="הערכה">${esc(r.yield)}</span>` : ''}${r.time || r.yield ? '' : `<span class="pill">${ICON.ing}${items(v).length} מצרכים</span><span class="pill">${ICON.steps}${v.steps.length} שלבים</span>`}${r.vegan && v === veg ? '<span class="pill">טבעוני</span>' : ''}`;
     const v0 = ver();
     const related = [...plain.filter(x => x !== r && x.cat.key === r.cat.key), ...plain.filter(x => x !== r && x.cat.key !== r.cat.key)].slice(0, 4);
     const shareUrl = window.SITE_URL ? `${window.SITE_URL}/recipe/${encodeURIComponent(r.slug)}/` : location.href.split('#')[0] + href(r);
     return {
-      title: `${r.title} | קרן וולף`,
+      title: `${v0.title} | קרן וולף`,
       html: `
       <div class="wrap">
-        <nav class="crumbs" aria-label="פירורי לחם"><a href="#/">ראשי</a><i>/</i><a href="#/recipes">מתכונים</a><i>/</i><span aria-current="page">${esc(r.title)}</span></nav>
+        <nav class="crumbs" aria-label="פירורי לחם"><a href="#/">ראשי</a><i>/</i><a href="#/recipes">מתכונים</a><i>/</i><span aria-current="page">${esc(v0.title)}</span></nav>
         <article>
           <header class="rhead">
             <div class="rhead__plate"><img src="${esc(r.image)}" alt="${esc(r.imageAlt || r.title)}" width="1000" height="1000"></div>
             <div class="rhead__info">
               <a class="tag tag--${esc(r.cat.key)}" href="#/recipes?cat=${esc(r.cat.key)}" style="text-decoration:none">${esc(r.cat.name)}</a>
-              <h1>${esc(r.title)}</h1>
+              <h1>${esc(v0.title)}</h1>
               ${v0.tagline ? `<p class="rhero__lead">${esc(v0.tagline)}</p>` : ''}
               <p class="rhero__by">מאת קרן וולף</p>
               ${NV ? `<div class="diet" role="group" aria-label="גרסת המתכון" data-v="${diet}">
@@ -509,7 +512,7 @@
         $('[data-shop]').addEventListener('click', () => {
           const list = items(ver()).filter((_, k) => !$(`.ing input[data-i="${k}"]`).checked);
           if (!list.length) return toast('סימנתם שיש הכול. אין מה לקנות!');
-          copyText(`רשימת קניות: ${r.title}${NV ? (diet === 'regular' ? ' (לא טבעוני)' : ' (טבעוני)') : ''}\n` + list.map(t => '• ' + t).join('\n'), 'רשימת הקניות הועתקה');
+          copyText(`רשימת קניות: ${ver().title}${NV ? (diet === 'regular' ? ' (לא טבעוני)' : ' (טבעוני)') : ''}\n` + list.map(t => '• ' + t).join('\n'), 'רשימת הקניות הועתקה');
         });
         $('[data-cook]').addEventListener('click', () => cookMode(ver()));
         // מתג טבעוני / לא טבעוני: מחליף את משפט הפתיחה, המצרכים והשלבים בלי לטעון את הדף מחדש
@@ -518,13 +521,15 @@
           if (b.dataset.diet === diet) return;
           diet = b.dataset.diet; store.set('kw:diet', diet); dg.dataset.v = diet;
           $$('[data-diet]', dg).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.diet === diet)));
-          const v = ver(), lead = $('.rhead .rhero__lead'), ul = $('.ings ul'), ol = $('.steps');
+          const v = ver(), lead = $('.rhead .rhero__lead'), ul = $('.ings ul'), ol = $('.steps'), h1 = $('.rhead h1');
           const fill = () => {
+            // השם משתנה רק כשלגרסה הלא טבעונית יש שם משלה
+            h1.textContent = v.title; $('.crumbs [aria-current]').textContent = v.title; document.title = `${v.title} | קרן וולף`;
             if (lead) lead.textContent = v.tagline || '';
             $('.rhead .pills').innerHTML = pillsHTML(v);
             ul.innerHTML = ingsHTML(v); ol.innerHTML = stepsHTML(v); bind();
           };
-          const parts = [lead, ul, ol].filter(Boolean);
+          const parts = [veg.title !== reg.title && h1, lead, ul, ol].filter(Boolean);
           const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-nomotion');
           if (calm) fill();
           else { parts.forEach(p => p.classList.add('is-swapping')); setTimeout(() => { fill(); parts.forEach(p => p.classList.remove('is-swapping')); }, 200); }

@@ -46,7 +46,7 @@ const urls = [{ loc: '/', pri: '1.0' }];
 const plain = RECIPES.filter(r => !r.type);
 fs.writeFileSync(path.join(OUT, 'index.html'), page({
   route: '', title: 'קרן וולף | מתכונים פשוטים', desc: SITE.hero.lead, urlPath: '/', image: plain[0] && plain[0].image,
-  body: `<h1>${esc(SITE.hero.title)}</h1><p>${esc(SITE.hero.lead)}</p><ul>${plain.map(r => `<li><a href="recipe/${enc(r.slug)}/">${esc(r.title)}</a></li>`).join('')}</ul>`,
+  body: `<h1>${esc(SITE.hero.title)}</h1><p>${esc(SITE.hero.lead)}</p><ul>${plain.map(r => `<li><a href="recipe/${enc(r.slug)}/">${esc((r.nonVegan && r.nonVegan.title) || r.title)}</a></li>`).join('')}</ul>`,
 }));
 
 for (const [key, route, title, desc] of [
@@ -65,7 +65,7 @@ for (const r0 of RECIPES) {
   if (r0.type === 'external') continue;
   // כשיש גרסה לא טבעונית היא הגרסה הראשית שמוצגת באתר, ולכן גם הדף הסטטי והנתונים למנועי החיפוש בנויים ממנה
   const NV = r0.nonVegan;
-  const r = NV ? { ...r0, tagline: NV.tagline || r0.tagline, ingredients: NV.ingredients || r0.ingredients, steps: NV.steps || r0.steps, vegan: false } : r0;
+  const r = NV ? { ...r0, title: NV.title || r0.title, tagline: NV.tagline || r0.tagline, ingredients: NV.ingredients || r0.ingredients, steps: NV.steps || r0.steps, vegan: false } : r0;
   const cat = catName[r.category] || '';
   const desc = r.tagline || `${r.title}. מתכון פשוט מהמטבח של קרן וולף.`;
   const urlPath = `/recipe/${enc(r.slug)}/`;
