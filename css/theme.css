@@ -458,6 +458,12 @@ html { scroll-padding-block: 96px 104px; }
 .foot::after { content: ""; position: absolute; inset: clamp(8px, 1vw, 12px); z-index: -1; border-radius: calc(var(--r) - clamp(8px, 1vw, 12px)); border: 1px solid var(--gold-line); pointer-events: none; }
 .foot__grid { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 22px; }
 .foot__brand img { margin-inline: auto; }
+/* הלוגו בפוטר בנוי מהסמל ומהמילה בנפרד, כדי ששניהם יהיו ממורכזים בדיוק (בקובץ הלוגו המלא הסמל יושב כ-2 פיקסלים שמאלה מהמילה).
+   --u היא יחידת viewBox של קבצי הלוגו, באותו גודל כמו הלוגו המלא ברוחב 96px. ההזזות מיישרות את מרכז הדיו של כל חלק למרכז */
+.foot__logo { --u: calc(96px / 420); display: grid; justify-items: center; gap: calc(30 * var(--u)); padding-bottom: calc(38 * var(--u)); }
+.foot__logo img { height: auto; }
+.foot__logo img:first-child { width: calc(410 * var(--u)); transform: translateX(calc(14.5 * var(--u))); }
+.foot__logo img:last-child { width: calc(400 * var(--u)); transform: translateX(calc(-4.75 * var(--u))); }
 .foot__col a[dir="ltr"] { overflow-wrap: anywhere; }
 .foot__brand p, .foot__legal { color: var(--muted); }
 .foot__brand p { font-family: var(--font-display); font-weight: 300; font-size: 1.08rem; }
